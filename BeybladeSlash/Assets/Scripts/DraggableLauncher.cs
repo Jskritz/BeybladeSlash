@@ -26,11 +26,11 @@ public class DraggableLauncher : MonoBehaviour
 
     void Update()
     {
+        // Only zero the velocity, do not set kinematic, so it can still interact and bounce
         if (launched && rb.linearVelocity.magnitude < stopVelocityThreshold && !isDragging)
         {
             rb.linearVelocity = Vector2.zero;
             rb.angularVelocity = 0f;
-            rb.bodyType = RigidbodyType2D.Kinematic;
             launched = false;
         }
 
@@ -45,7 +45,9 @@ public class DraggableLauncher : MonoBehaviour
                 isDragging = true;
                 startPointerPos = pointerWorldPos;
                 startObjPos = transform.position;
-                rb.bodyType = RigidbodyType2D.Kinematic;
+                rb.linearVelocity = Vector2.zero;
+                rb.angularVelocity = 0f;
+                // Do not set kinematic, so it can still interact
             }
         }
 
@@ -54,16 +56,14 @@ public class DraggableLauncher : MonoBehaviour
         if (isDragging && Mouse.current.leftButton.wasReleasedThisFrame)
         {
             isDragging = false;
-            rb.bodyType = RigidbodyType2D.Dynamic;
+            // Do not set kinematic, so it can still interact
 
             Vector3 releasePointerPos = cam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
             releasePointerPos.z = 0;
             Vector2 dragVector = startObjPos - releasePointerPos;
             float dragDistance = dragVector.magnitude;
-            Debug.Log($"Drag Distance: {dragDistance}");
             // Use maxDragDistance variable for clamping
             float force = Mathf.Min(dragDistance, maxDragDistance) / maxDragDistance * maxLaunchForce;
-            Debug.Log($"Launch Force: {force}");
             Vector2 launchDir = dragVector.normalized;
 
             rb.AddForce(launchDir * force, ForceMode2D.Impulse);

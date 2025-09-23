@@ -40,7 +40,6 @@ public class DragArrowIndicator : MonoBehaviour
 
         Vector3 pointerWorldPos = cam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
         pointerWorldPos.z = 0;
-        
 
         // Only update drag vector if pointer moved enough
         if ((pointerWorldPos - lastPointerWorldPos).sqrMagnitude > dragSnapThreshold * dragSnapThreshold || lastPointerWorldPos == Vector3.zero)
@@ -51,9 +50,9 @@ public class DragArrowIndicator : MonoBehaviour
 
         float dragDistance = Mathf.Min(lastStableDragVector.magnitude, launcher.maxDragDistance);
 
-        // Set arrow position at the object's position
+        // Set arrow position so its base is at the launcher position
+        // Assumes the arrow's base is at local position (0,0,0) and extends in +X direction
         arrowInstance.transform.position = launcher.transform.position;
-        Debug.Log($"Arrow rotation: {arrowInstance.transform.rotation}");
 
         // Set arrow rotation to point in the launch direction (Z axis only)
         if (lastStableDragVector.sqrMagnitude > 0.0001f)
@@ -66,6 +65,11 @@ public class DragArrowIndicator : MonoBehaviour
         Vector3 scale = originalArrowScale;
         scale.x = originalArrowScale.x + dragDistance * 1f; // Adjust multiplier for desired effect
         arrowInstance.transform.localScale = scale;
+
+        // Shift the arrow so its base stays at the launcher position after scaling
+        // Assumes the arrow's mesh/pivot is centered, so we move by its length in local X
+        float arrowLength = scale.x;
+        arrowInstance.transform.position += arrowInstance.transform.right * (arrowLength);
 
         arrowInstance.SetActive(true);
     }
