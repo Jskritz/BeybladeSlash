@@ -41,3 +41,12 @@ for (name, mode), g in groups.items():
     if name.startswith(('solo', 'wall')): continue
     d = min(math.hypot(r['ax']-r['bx'], r['ay']-r['by']) for r in g)
     print(f"  {name:17s} mode {int(mode)}: {d:.3f}")
+
+print()
+print("energy check: largest rise in total energy between moving samples (a pause is skipped over)")
+for (name, mode), g in groups.items():
+    if mode != 0: continue
+    e = [sp(r,'a')**2 + sp(r,'b')**2 for r in g if r['asim'] and r['bsim']]
+    rise = max([e[i] - e[i-1] for i in range(1, len(e))] + [0])
+    last = g[-1]
+    print(f"  {name:17s} rise {rise:8.3f}   end speeds {sp(last,'a'):5.2f} {sp(last,'b'):5.2f}")

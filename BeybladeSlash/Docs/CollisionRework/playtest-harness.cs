@@ -37,6 +37,12 @@ S.Add(("offset_max", V(-3, 0.4f), V(23.25f, 0), V(3, -0.4f), V(-23.25f, 0), 60))
 S.Add(("graze_max", V(-3, 0.55f), V(23.25f, 0), V(3, -0.55f), V(-23.25f, 0), 60));
 S.Add(("hit_still_max", V(-4, 0), V(23.25f, 0), V(0, 0), V(0, 0), 60));
 
+// Mirrored hit (the second bey attacks), a chase at similar speeds, and long runs to check everything settles
+S.Add(("hit_still_mirror", V(0, 0), V(0, 0), V(-4, 0), V(20, 0), 60));
+S.Add(("chase_near_17_14", V(-4, 0), V(17, 0), V(-2.5f, 0), V(14, 0), 60));
+S.Add(("settle_headon", V(-5, 0.2f), V(23.25f, 0), V(5, -0.2f), V(-23.25f, 0), 350));
+S.Add(("settle_angles", V(-6, -3), V(20, 11.85f), V(6, -3), V(-17, 15.86f), 350));
+
 var csv = new System.Text.StringBuilder("mode,scenario,step,ax,ay,avx,avy,aw,asim,adur,bx,by,bvx,bvy,bw,bsim,bdur\n");
 int mode = 0, idx = 0, step = -25, gaps = 0; float lastFixed = -1;
 var ci = System.Globalization.CultureInfo.InvariantCulture;
