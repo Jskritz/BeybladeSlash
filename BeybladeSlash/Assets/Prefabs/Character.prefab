@@ -151,6 +151,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c789ec523ad107a4cb428ab9d1492097, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ExplosionBounce
+  settings: {fileID: 11400000, guid: 006bb8c64a6dbb848b0bd25646e0147b, type: 2}
 --- !u!114 &6049657196430901894
 MonoBehaviour:
   m_ObjectHideFlags: 0
