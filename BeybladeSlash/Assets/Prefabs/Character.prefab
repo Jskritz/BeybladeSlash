@@ -86,7 +86,7 @@ CircleCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: 4b5157f9ae0ff3548af24d70fbcb3247, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -151,12 +151,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c789ec523ad107a4cb428ab9d1492097, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ExplosionBounce
-  explosionForce: 10
-  maxSpeedForFullForce: 10
-  minAngleForLeastForce: 1
-  stopDuration: 0.2
-  explosionCooldown: 0.3
-  minExplosionForce: 1
 --- !u!114 &6049657196430901894
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -202,11 +196,6 @@ MonoBehaviour:
   specialPowerGauge: 0
   durability: 100
   beybladeType: 3
-  minDurabilityLoss: 1
-  maxDurabilityLoss: 20
-  durabilityLossScale: 15
-  minSpeed: 0.003
-  maxSpeed: 1
 --- !u!114 &7161738634657119593
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -255,6 +244,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &589947843638738159
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -300,6 +290,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 1
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 2122567737334628303, guid: ece434b546ca3a14a8a83633e443ed1e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -309,7 +300,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!95 &6502800216754586319
 Animator:
