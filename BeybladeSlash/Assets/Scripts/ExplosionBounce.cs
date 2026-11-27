@@ -57,8 +57,63 @@ public class ExplosionBounce : MonoBehaviour
 
         Clashed?.Invoke(contact.point, impactSpeed);
 
-        // Unity has already solved the bounce, so these are the velocities to carry on with
-        StartCoroutine(PauseBoth(rb, other.rb, rb.linearVelocity, other.rb.linearVelocity));
+        // Unity has already solved the bounce, so start from its result
+        Vector2 velocityA = rb.linearVelocity;
+        Vector2 velocityB = other.rb.linearVelocity;
+        AddClashFeel(normal, impactSpeed, other, ref velocityA, ref velocityB);
+
+        StartCoroutine(PauseBoth(rb, other.rb, velocityA, velocityB));
+    }
+
+    // Exaggerates the bounce without ever leaving the beys with more energy than they arrived with.
+    // The normal points from the other bey (b) to this one (a).
+    private void AddClashFeel(Vector2 normal, float impactSpeed, ExplosionBounce other,
+                              ref Vector2 velocityA, ref Vector2 velocityB)
+    {
+        float massA = rb.mass;
+        float massB = other.rb.mass;
+        float energyBefore = Energy(massA, velocityBeforeStep, massB, other.velocityBeforeStep);
+        float energyPlainBounce = Energy(massA, velocityA, massB, velocityB);
+
+        velocityA = AddRebound(velocityA, normal, velocityBeforeStep, impactSpeed);
+        velocityB = AddRebound(velocityB, -normal, other.velocityBeforeStep, impactSpeed);
+
+        Vector2 push = normal * (settings.boost * impactSpeed);
+        velocityA += push;
+        velocityB -= push;
+
+        float energyLimit = Mathf.Min(energyBefore,
+            Mathf.Max(energyBefore * settings.maxEnergyKept, energyPlainBounce));
+        float energyAfter = Energy(massA, velocityA, massB, velocityB);
+        if (energyAfter > energyLimit)
+        {
+            float scale = Mathf.Sqrt(energyLimit / energyAfter);
+            velocityA *= scale;
+            velocityB *= scale;
+        }
+    }
+
+    // Throws an attacker back off the other bey. "away" points from the other bey to this one.
+    private Vector2 AddRebound(Vector2 bounced, Vector2 away, Vector2 velocityBefore, float impactSpeed)
+    {
+        float attackSpeed = -Vector2.Dot(velocityBefore, away);
+        if (settings.rebound <= 0f || attackSpeed <= 0f)
+            return bounced;
+
+        float shortfall = settings.rebound * attackSpeed - Vector2.Dot(bounced, away);
+        if (shortfall <= 0f)
+            return bounced;
+
+        // Full effect against a still or oncoming bey. It fades out when the other bey is
+        // running away, so catching up to one at a similar speed doesn't reverse the attacker.
+        float share = Mathf.Clamp01(impactSpeed / attackSpeed);
+        return bounced + away * (shortfall * share);
+    }
+
+    private static float Energy(float massA, Vector2 a, float massB, Vector2 b)
+    {
+        // The common factor of one half is left out because only ratios matter
+        return massA * a.sqrMagnitude + massB * b.sqrMagnitude;
     }
 
     private IEnumerator PauseBoth(Rigidbody2D a, Rigidbody2D b, Vector2 velocityA, Vector2 velocityB)

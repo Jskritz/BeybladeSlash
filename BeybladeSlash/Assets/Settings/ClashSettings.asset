@@ -15,3 +15,6 @@ MonoBehaviour:
   pauseDuration: 0.075
   cooldown: 0.3
   minImpactSpeed: 1
+  rebound: 0.4
+  boost: 0.15
+  maxEnergyKept: 0.9
