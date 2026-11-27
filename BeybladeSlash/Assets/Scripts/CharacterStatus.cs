@@ -16,6 +16,9 @@ public class CharacterStatus : MonoBehaviour
     public float Durability { get => durability; }
     public BeybladeType BeybladeTypeValue { get => beybladeType; }
 
+    // Raised on every durability change with the bey and the amount lost, which can be zero
+    public static event System.Action<CharacterStatus, float> DurabilityLost;
+
     // Change durability based on a speed value (negative speed will heal)
     public void ChangeDurability(float speed)
     {
@@ -24,6 +27,7 @@ public class CharacterStatus : MonoBehaviour
         durability = Mathf.Max(0f, durability);
 
         Debug.Log($"Changing durability by {loss} (from speed {speed})");
+        DurabilityLost?.Invoke(this, loss);
 
         if (durability <= 0f)
         {

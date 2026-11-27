@@ -53,6 +53,13 @@ public class TriggerContact : MonoBehaviour
             status.ChangeDurability(speedDiff);
         }
 
+        // The other bey takes no damage under this rule. Report that too, so both show a number.
+        CharacterStatus otherStatus = otherContact.GetComponent<CharacterStatus>();
+        if (otherStatus != null)
+        {
+            otherStatus.ChangeDurability(0f);
+        }
+
         // Set cooldown for both objects
         lastTriggerTime = Time.time;
         otherContact.lastTriggerTime = Time.time;
