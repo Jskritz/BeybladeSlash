@@ -8,8 +8,8 @@ public class ExplosionBounce : MonoBehaviour
 {
     [SerializeField] private ClashSettings settings;
 
-    // Raised once per clash with the contact point and impact speed, e.g. to spawn sparks
-    public static event Action<Vector2, float> Clashed;
+    // Raised once per clash with the contact point, contact normal and impact speed, e.g. to spawn sparks
+    public static event Action<Vector2, Vector2, float> Clashed;
 
     private float lastExplosionTime = -999f;
     private Rigidbody2D rb;
@@ -55,7 +55,7 @@ public class ExplosionBounce : MonoBehaviour
         lastExplosionTime = Time.time;
         other.lastExplosionTime = Time.time;
 
-        Clashed?.Invoke(contact.point, impactSpeed);
+        Clashed?.Invoke(contact.point, normal, impactSpeed);
 
         // Unity has already solved the bounce, so start from its result
         Vector2 velocityA = rb.linearVelocity;

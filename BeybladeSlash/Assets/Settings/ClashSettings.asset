@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5227edb4059babd45984b3280c70b7ce, type: 3}
   m_Name: ClashSettings
   m_EditorClassIdentifier: Assembly-CSharp::ClashSettings
-  pauseDuration: 0.075
+  pauseDuration: 0.085
   cooldown: 0.3
   minImpactSpeed: 1
   rebound: 0.4

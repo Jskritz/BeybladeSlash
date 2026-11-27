@@ -97,7 +97,6 @@ Record the values you try here:
 | Date | pause | rebound | boost | maxEnergyKept | bounciness | How it felt |
 |---|---|---|---|---|---|---|
 | 2026-11-27 (start) | 0.075 | 0.4 | 0.15 | 0.9 | 0.85 | not yet judged |
-
 ## Results (speeds of A / B just before and just after impact)
 
 See `results/baseline.txt` and `results/step-clash-boost.txt`. In the final run, total energy never rose
@@ -110,5 +109,19 @@ The four runs added in step 7 (`hit_still_mirror`, `chase_near_17_14`, `settle_*
 - The pause still zeroes speed while frozen. `DraggableLauncher` reads that as "stopped",
   so after a clash that pauses them, both beys can be grabbed again at any speed. The old script did the same.
 - Interpolation is still off.
-- Sparks are not made. Subscribe to `ExplosionBounce.Clashed` (contact point, impact speed).
-- Clash feel has not been judged by a person.
+- The spark effects have not been judged by a person, or tried on a phone.
+
+## Clash spark effects
+
+Undo point: tag `before-clash-sparks`. To remove the sparks, `git revert` the commit
+**Add clash spark effects**. It also holds the pause change to 0.085.
+
+- `Assets/Effects/Clash/`: three textures generated in code, three materials (URP 2D unlit), `ClashSparks.prefab`.
+- `ClashSparks` object added to `MainGame`. Draws above the beys (sorting order 10 to 12).
+- `Assets/Settings/SparkSettings.asset`: size, count, speed, lifetime and colour. Changes apply to the next clash,
+  also in Play mode. Spark streak length is on the `Sparks` renderer in the prefab (Length Scale 3.2, Speed Scale 0.065).
+- `ExplosionBounce.Clashed` now passes contact point, contact normal and impact speed.
+- Hits below `ClashSettings.minImpactSpeed` and hits during the clash cooldown show no effect. Walls show no effect.
+- Checked: staged clashes at impact speeds 37, 10 and 2 in Play mode; no console errors.
+  `results/step-clash-sparks.txt` has the same speeds and damage as `step-clash-boost.txt`.
+  The pause lasts 5 physics steps instead of 4 because of the 0.085 setting.
