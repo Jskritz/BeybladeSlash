@@ -1,0 +1,110 @@
+solo_full: below 0.3 u/s at 4.38s
+solo_full: below 0.05 u/s at never
+solo_full: start 22.79, 1s 8.47, 3s 1.17, end 0.061
+solo_slow: below 0.3 u/s at 2.32s
+solo_slow: below 0.05 u/s at 4.14s
+solo_slow: start 2.94, 1s 1.09, 3s 0.15, end 0.008
+headon_20_20      GAME   in  A( 17.76,  0.00) |17.76| B(-17.76,  0.00) |17.76|
+                  GAME   out A(-14.22,  0.00) |14.22| B( 14.22,  0.00) |14.22|  speed kept  80.1%  energy   64.2%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+headon_20_20      SOLVER in  A( 17.76,  0.00) |17.76| B(-17.76,  0.00) |17.76|
+                  SOLVER out A(-14.22,  0.00) |14.22| B( 14.22,  0.00) |14.22|  speed kept  80.1%  energy   64.2%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+headon_10_10      GAME   in  A(  7.58,  0.00) | 7.58| B( -7.58,  0.00) | 7.58|
+                  GAME   out A( -6.07,  0.00) | 6.07| B(  6.07,  0.00) | 6.07|  speed kept  80.1%  energy   64.1%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+headon_10_10      SOLVER in  A(  7.58,  0.00) | 7.58| B( -7.58,  0.00) | 7.58|
+                  SOLVER out A( -6.07,  0.00) | 6.07| B(  6.07,  0.00) | 6.07|  speed kept  80.1%  energy   64.1%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+offset43_15_15    GAME   in  A( 12.55,  0.00) |12.55| B(-12.55,  0.00) |12.55|
+                  GAME   out A(  0.44, 10.93) |10.94| B( -0.44,-10.93) |10.94|  speed kept  87.2%  energy   76.0%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+offset43_15_15    SOLVER in  A( 12.55,  0.00) |12.55| B(-12.55,  0.00) |12.55|
+                  SOLVER out A(  0.44, 10.93) |10.94| B( -0.44,-10.93) |10.94|  speed kept  87.2%  energy   76.0%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+graze_20_20       GAME   in  A( 17.41,  0.00) |17.41| B(-17.41,  0.00) |17.41|
+                  GAME   out A( 11.10, 11.53) |16.00| B(-11.10,-11.53) |16.00|  speed kept  91.9%  energy   84.5%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+graze_20_20       SOLVER in  A( 17.41,  0.00) |17.41| B(-17.41,  0.00) |17.41|
+                  SOLVER out A( 11.10, 11.53) |16.00| B(-11.10,-11.53) |16.00|  speed kept  91.9%  energy   84.5%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+hit_still_20      GAME   in  A( 17.41,  0.00) |17.41| B(  0.00,  0.00) | 0.00|
+                  GAME   out A(  1.23,  0.00) | 1.23| B( 15.18,  0.00) |15.18|  speed kept  94.2%  energy   76.5%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+hit_still_20      SOLVER in  A( 17.41,  0.00) |17.41| B(  0.00,  0.00) | 0.00|
+                  SOLVER out A(  1.23,  0.00) | 1.23| B( 15.18,  0.00) |15.18|  speed kept  94.2%  energy   76.5%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+hit_still_9       GAME   in  A(  7.24,  0.00) | 7.24| B(  0.00,  0.00) | 0.00|
+                  GAME   out A(  0.51,  0.00) | 0.51| B(  6.31,  0.00) | 6.31|  speed kept  94.2%  energy   76.5%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+hit_still_9       SOLVER in  A(  7.24,  0.00) | 7.24| B(  0.00,  0.00) | 0.00|
+                  SOLVER out A(  0.51,  0.00) | 0.51| B(  6.31,  0.00) | 6.31|  speed kept  94.2%  energy   76.5%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+hit_still_off_20  GAME   in  A( 16.73,  0.00) |16.73| B(  0.00,  0.00) | 0.00|
+                  GAME   out A(  9.93,  7.15) |12.24| B(  5.84, -7.15) | 9.23|  speed kept 128.3%  energy   83.9%  frozen 0 steps  dmg A0.0 B16.7  aw=0 bw=0
+hit_still_off_20  SOLVER in  A( 16.73,  0.00) |16.73| B(  0.00,  0.00) | 0.00|
+                  SOLVER out A(  9.93,  7.15) |12.24| B(  5.84, -7.15) | 9.23|  speed kept 128.3%  energy   83.9%  frozen 0 steps  dmg A0.0 B16.7  aw=0 bw=0
+tbone_15_15       GAME   in  A( 13.06,  0.00) |13.06| B(  0.00, 13.06) |13.06|
+                  GAME   out A(  0.92, 11.38) |11.42| B( 11.38,  0.92) |11.42|  speed kept  87.5%  energy   76.5%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+tbone_15_15       SOLVER in  A( 13.06,  0.00) |13.06| B(  0.00, 13.06) |13.06|
+                  SOLVER out A(  0.92, 11.38) |11.42| B( 11.38,  0.92) |11.42|  speed kept  87.5%  energy   76.5%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+chase_20_6        GAME   in  A( 17.41,  0.00) |17.41| B(  5.22,  0.00) | 5.22|
+                  GAME   out A(  5.78,  0.00) | 5.78| B( 15.55,  0.00) |15.55|  speed kept  94.2%  energy   83.3%  frozen 0 steps  dmg A0.0 B12.2  aw=0 bw=0
+chase_20_6        SOLVER in  A( 17.41,  0.00) |17.41| B(  5.22,  0.00) | 5.22|
+                  SOLVER out A(  5.78,  0.00) | 5.78| B( 15.55,  0.00) |15.55|  speed kept  94.2%  energy   83.3%  frozen 0 steps  dmg A0.0 B12.2  aw=0 bw=0
+tap_2             GAME   in  A(  1.58,  0.00) | 1.58| B(  0.00,  0.00) | 0.00|
+                  GAME   out A(  0.11,  0.00) | 0.11| B(  1.38,  0.00) | 1.38|  speed kept  94.2%  energy   76.5%  frozen 0 steps  dmg A0.0 B1.6  aw=0 bw=0
+tap_2             SOLVER in  A(  1.58,  0.00) | 1.58| B(  0.00,  0.00) | 0.00|
+                  SOLVER out A(  0.11,  0.00) | 0.11| B(  1.38,  0.00) | 1.38|  speed kept  94.2%  energy   76.5%  frozen 0 steps  dmg A0.0 B1.6  aw=0 bw=0
+wall_45           GAME   in  A(  7.28,  7.28) |10.30| B(  0.00,  0.00) | 0.00|
+                  GAME   out A(  6.86, -6.86) | 9.71| B(  0.00,  0.00) | 0.00|  speed kept  94.2%  energy   88.8%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+wall_45           SOLVER in  A(  7.28,  7.28) |10.30| B(  0.00,  0.00) | 0.00|
+                  SOLVER out A(  6.86, -6.86) | 9.71| B(  0.00,  0.00) | 0.00|  speed kept  94.2%  energy   88.8%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+wall_shallow      GAME   in  A( 14.19,  4.73) |14.96| B(  0.00,  0.00) | 0.00|
+                  GAME   out A( 13.37, -4.46) |14.10| B(  0.00,  0.00) | 0.00|  speed kept  94.2%  energy   88.8%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+wall_shallow      SOLVER in  A( 14.19,  4.73) |14.96| B(  0.00,  0.00) | 0.00|
+                  SOLVER out A( 13.37, -4.46) |14.10| B(  0.00,  0.00) | 0.00|  speed kept  94.2%  energy   88.8%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+wall_straight     GAME   in  A( 10.50,  0.00) |10.50| B(  0.00,  0.00) | 0.00|
+                  GAME   out A( -9.90,  0.00) | 9.90| B(  0.00,  0.00) | 0.00|  speed kept  94.2%  energy   88.8%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+wall_straight     SOLVER in  A( 10.50,  0.00) |10.50| B(  0.00,  0.00) | 0.00|
+                  SOLVER out A( -9.90,  0.00) | 9.90| B(  0.00,  0.00) | 0.00|  speed kept  94.2%  energy   88.8%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+headon_max        GAME   in  A( 21.06,  0.00) |21.06| B(-21.06,  0.00) |21.06|
+                  GAME   out A(-16.87,  0.00) |16.87| B( 16.87,  0.00) |16.87|  speed kept  80.1%  energy   64.2%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+headon_max        SOLVER in  A( 21.06,  0.00) |21.06| B(-21.06,  0.00) |21.06|
+                  SOLVER out A(-16.87,  0.00) |16.87| B( 16.87,  0.00) |16.87|  speed kept  80.1%  energy   64.2%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+headon_max_phase  GAME   in  A( 21.06,  0.00) |21.06| B(-21.06,  0.00) |21.06|
+                  GAME   out A(-16.87,  0.00) |16.87| B( 16.87,  0.00) |16.87|  speed kept  80.1%  energy   64.2%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+headon_max_phase  SOLVER in  A( 21.06,  0.00) |21.06| B(-21.06,  0.00) |21.06|
+                  SOLVER out A(-16.87,  0.00) |16.87| B( 16.87,  0.00) |16.87|  speed kept  80.1%  energy   64.2%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+offset_max        GAME   in  A( 21.06,  0.00) |21.06| B(-21.06,  0.00) |21.06|
+                  GAME   out A(  0.72, 18.34) |18.35| B( -0.72,-18.34) |18.35|  speed kept  87.2%  energy   76.0%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+offset_max        SOLVER in  A( 21.06,  0.00) |21.06| B(-21.06,  0.00) |21.06|
+                  SOLVER out A(  0.72, 18.34) |18.35| B( -0.72,-18.34) |18.35|  speed kept  87.2%  energy   76.0%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+graze_max         GAME   in  A( 20.64,  0.00) |20.64| B(-20.64,  0.00) |20.64|
+                  GAME   out A( 16.11, 10.45) |19.20| B(-16.11,-10.45) |19.20|  speed kept  93.0%  energy   86.5%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+graze_max         SOLVER in  A( 20.64,  0.00) |20.64| B(-20.64,  0.00) |20.64|
+                  SOLVER out A( 16.11, 10.45) |19.20| B(-16.11,-10.45) |19.20|  speed kept  93.0%  energy   86.5%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+hit_still_max     GAME   in  A( 20.64,  0.00) |20.64| B(  0.00,  0.00) | 0.00|
+                  GAME   out A(  1.46,  0.00) | 1.46| B( 18.00,  0.00) |18.00|  speed kept  94.2%  energy   76.5%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+hit_still_max     SOLVER in  A( 20.64,  0.00) |20.64| B(  0.00,  0.00) | 0.00|
+                  SOLVER out A(  1.46,  0.00) | 1.46| B( 18.00,  0.00) |18.00|  speed kept  94.2%  energy   76.5%  frozen 0 steps  dmg A0.0 B0.0  aw=0 bw=0
+
+closest centre distance per run (solid colliders touch at 1.17)
+  headon_20_20      mode 0: 1.448
+  headon_10_10      mode 0: 1.158
+  offset43_15_15    mode 0: 1.232
+  graze_20_20       mode 0: 1.325
+  hit_still_20      mode 0: 1.238
+  hit_still_9       mode 0: 1.215
+  hit_still_off_20  mode 0: 1.162
+  tbone_15_15       mode 0: 1.182
+  chase_20_6        mode 0: 1.188
+  tap_2             mode 0: 1.172
+  headon_max        mode 0: 1.474
+  headon_max_phase  mode 0: 1.304
+  offset_max        mode 0: 1.191
+  graze_max         mode 0: 1.309
+  hit_still_max     mode 0: 1.305
+  headon_20_20      mode 1: 1.448
+  headon_10_10      mode 1: 1.158
+  offset43_15_15    mode 1: 1.232
+  graze_20_20       mode 1: 1.325
+  hit_still_20      mode 1: 1.238
+  hit_still_9       mode 1: 1.215
+  hit_still_off_20  mode 1: 1.162
+  tbone_15_15       mode 1: 1.182
+  chase_20_6        mode 1: 1.188
+  tap_2             mode 1: 1.172
+  headon_max        mode 1: 1.474
+  headon_max_phase  mode 1: 1.304
+  offset_max        mode 1: 1.191
+  graze_max         mode 1: 1.309
+  hit_still_max     mode 1: 1.305

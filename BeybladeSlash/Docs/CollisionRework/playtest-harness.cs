@@ -49,7 +49,7 @@ void Finish(string msg) {
     var b = bodies[i]; if (!b) continue;
     b.simulated = true; b.linearVelocity = Vector2.zero; b.angularVelocity = 0; b.position = origPos[i]; b.transform.position = origPos[i];
     durF.SetValue(b.GetComponent<CharacterStatus>(), origDur[i]);
-    lastExp.SetValue(b.GetComponent<ExplosionBounce>(), -999f);
+    lastExp?.SetValue(b.GetComponent<ExplosionBounce>(), -999f);
   }
   System.IO.File.WriteAllText(dir + "/latest.csv", csv.ToString());
   System.IO.File.WriteAllText(dir + "/latest.done", msg + " gaps=" + gaps);
@@ -62,13 +62,13 @@ tick = () => {
     lastFixed = Time.fixedTime;
     var s = S[idx];
     // mode 0 = game as written; mode 1 = ExplosionBounce suppressed (pure solver, i.e. what the callback reads)
-    for (int i = 0; i < 2; i++) { var e = bodies[i].GetComponent<ExplosionBounce>(); if (mode == 1) lastExp.SetValue(e, float.MaxValue); }
+    for (int i = 0; i < 2; i++) { var e = bodies[i].GetComponent<ExplosionBounce>(); if (mode == 1) lastExp?.SetValue(e, float.MaxValue); }
     if (step < 0) {
       for (int i = 0; i < 2; i++) {
         var b = bodies[i]; var p = i == 0 ? s.pa : s.pb;
         b.simulated = true; b.linearVelocity = Vector2.zero; b.angularVelocity = 0; b.rotation = 0; b.position = p; b.transform.position = p;
         durF.SetValue(b.GetComponent<CharacterStatus>(), 100f);
-        if (mode == 0 && step == -25) lastExp.SetValue(b.GetComponent<ExplosionBounce>(), -999f);
+        if (mode == 0 && step == -25) lastExp?.SetValue(b.GetComponent<ExplosionBounce>(), -999f);
       }
       if (step == -1) { bodies[0].linearVelocity = s.va; bodies[1].linearVelocity = s.vb; }
     }
