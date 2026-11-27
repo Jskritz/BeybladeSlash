@@ -2,52 +2,59 @@ using UnityEngine;
 
 public class TriggerContact : MonoBehaviour
 {
-    public float triggerCooldown = 0.3f; // Time after trigger before another can happen
+    public float triggerCooldown = 0.3f; // Time after a hit before another can deal damage
     private float lastTriggerTime = -999f;
 
-    private void OnTriggerEnter2D(Collider2D other)
+    private Rigidbody2D rb;
+    private Vector2 velocityBeforeStep;
+
+    private void Awake()
     {
-        // Only process if BOTH colliders are triggers
-        if (!other.isTrigger)
+        rb = GetComponent<Rigidbody2D>();
+    }
+
+    private void FixedUpdate()
+    {
+        // Runs before each physics step, so this is the velocity going into any collision
+        velocityBeforeStep = rb.linearVelocity;
+    }
+
+    // Damage is detected from the collision itself. With continuous collision detection the
+    // beys can bounce apart without their slightly larger trigger colliders ever overlapping.
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (!collision.gameObject.CompareTag("Player"))
             return;
 
-        if (other.CompareTag("Player"))
+        var otherContact = collision.gameObject.GetComponent<TriggerContact>();
+        if (otherContact == null)
+            return;
+
+        // Prevent repeated damage during cooldown
+        if (Time.time - lastTriggerTime < triggerCooldown)
+            return;
+
+        float speedA = velocityBeforeStep.magnitude;
+        float speedB = otherContact.velocityBeforeStep.magnitude;
+
+        // Only the slowest object processes the hit
+        bool isThisSlowest = speedA <= speedB;
+
+        if (!isThisSlowest)
+            return;
+
+        // If one is stopped, use the fastest speed for damage
+        float speedDiff = (speedA == 0f || speedB == 0f) ? Mathf.Max(speedA, speedB) : Mathf.Abs(speedA - speedB);
+
+        // Apply durability damage to the slowest object (this)
+        CharacterStatus status = GetComponent<CharacterStatus>();
+        if (status != null)
         {
-            // Prevent repeated triggers during cooldown
-            if (Time.time - lastTriggerTime < triggerCooldown){
-                return;
-            }
-
-            Rigidbody2D rbA = GetComponent<Rigidbody2D>();
-            Rigidbody2D rbB = other.GetComponent<Rigidbody2D>();
-
-            float speedA = rbA != null ? rbA.linearVelocity.magnitude : 0f;
-            float speedB = rbB != null ? rbB.linearVelocity.magnitude : 0f;
-            
-            // Only the slowest object processes the trigger
-            bool isThisSlowest = speedA <= speedB;
-
-            if (!isThisSlowest)
-            {
-                return;
-            }
-            
-
-            // If one is stopped, use the fastest speed for damage
-            float speedDiff = (speedA == 0f || speedB == 0f) ? Mathf.Max(speedA, speedB) : Mathf.Abs(speedA - speedB);
-
-            // Apply durability damage to the slowest object (this)
-            CharacterStatus status = GetComponent<CharacterStatus>();
-            if (status != null)
-            {
-                status.ChangeDurability(speedDiff);
-            }
-
-            // Set cooldown for both objects
-            lastTriggerTime = Time.time;
-            var otherContact = other.GetComponent<TriggerContact>();
-            if (otherContact != null)
-                otherContact.lastTriggerTime = Time.time;
+            status.ChangeDurability(speedDiff);
         }
+
+        // Set cooldown for both objects
+        lastTriggerTime = Time.time;
+        otherContact.lastTriggerTime = Time.time;
     }
 }
