@@ -42,3 +42,73 @@ Problems seen in the baseline:
 - At maximum speed, discrete collision detection lets beys overlap by up to a third of their width.
   In `graze_max` with the clash script suppressed, they pass each other with no bounce at all.
   Their centres cross before the collision is solved.
+
+## Steps on this branch
+
+Commit subjects are listed in order. `git log --oneline main..collision-rework` shows their hashes.
+
+1. **Add collision playtest harness, baseline results and change log.** No game changes.
+2. **Use Unity's own bounce for beyblade collisions.**
+   - New `Assets/SpecialMaterials/BeybladeBounce.physicsMaterial2D`: bounciness 0.85, friction 0.
+     It is assigned to the solid collider (radius 1.95) in `Character.prefab`.
+   - `ExplosionBounce` no longer overwrites velocities. Its old settings (table above) were removed.
+     The old override lines stay in `MainGame.unity` and do nothing.
+   - Saving the prefab also dropped five unused `CharacterStatus` fields
+     (minDurabilityLoss 1, maxDurabilityLoss 20, durabilityLossScale 15, minSpeed 0.003, maxSpeed 1).
+3. **Save pending Unity 6000.3 upgrade settings.** Not part of the rework. Unity wrote these on the first scene save.
+
+   | Minimum version | Old | New |
+   |---|---|---|
+   | Android API | 23 | 25 |
+   | iOS and tvOS | 13.0 | 15.0 |
+   | macOS | 11.0 | 12.0 |
+
+4. **Use continuous collision detection on both beyblades.** Discrete to Continuous on the prefab.
+   The Discrete override on `Character` in the scene was removed.
+   The scene's stored mass went from 1.131 to 1.075, which is the auto mass the game already used.
+5. **Detect damage from the collision instead of trigger overlap.** After step 4 some hits did no damage.
+   `TriggerContact` keeps the same damage rule but runs on collision, using speeds from before the physics step.
+   Damage values are within about 2% of the baseline.
+6. **Restore the impact pause without losing the bounce.** New `ClashSettings` script and
+   `Assets/Settings/ClashSettings.asset`, used by both beys.
+7. **Add an adjustable clash rebound and boost with an energy limit.**
+
+## Clash settings (`Assets/Settings/ClashSettings.asset`)
+
+| Setting | Starting value | What it does |
+|---|---|---|
+| pauseDuration | 0.075 | Seconds both beys freeze on impact |
+| cooldown | 0.3 | Seconds before another clash can pause them |
+| minImpactSpeed | 1 | Slower hits bounce with no pause, rebound or boost (new threshold; the old script had none) |
+| rebound | 0.4 | Throws the attacker back off the bey it hits |
+| boost | 0.15 | Extra push apart for both |
+| maxEnergyKept | 0.9 | Limit on energy after rebound and boost (highest allowed: 0.95) |
+
+Set `rebound` and `boost` to 0 for Unity's plain bounce.
+`maxEnergyKept` only limits what rebound and boost add. It never slows a plain bounce,
+and the total after a clash is never above the total before it.
+Because of that limit, raising rebound or boost mostly changes how the beys split the energy
+once a hit has reached the limit.
+
+Bounciness is in `BeybladeBounce.physicsMaterial2D`. Change it with Play mode stopped.
+
+Record the values you try here:
+
+| Date | pause | rebound | boost | maxEnergyKept | bounciness | How it felt |
+|---|---|---|---|---|---|---|
+| 2026-11-27 (start) | 0.075 | 0.4 | 0.15 | 0.9 | 0.85 | not yet judged |
+
+## Results (speeds of A / B just before and just after impact)
+
+See `results/baseline.txt` and `results/step-clash-boost.txt`. In the final run, total energy never rose
+between moving samples in any of the 24 runs, and both long runs ended at 0.02 speed.
+The four runs added in step 7 (`hit_still_mirror`, `chase_near_17_14`, `settle_*`) have no baseline.
+
+## Not changed or not tested
+
+- Launching, relaunch rules and the aiming arrow are unchanged. The tests do not use mouse input.
+- The pause still zeroes speed while frozen. `DraggableLauncher` reads that as "stopped",
+  so after a clash that pauses them, both beys can be grabbed again at any speed. The old script did the same.
+- Interpolation is still off.
+- Sparks are not made. Subscribe to `ExplosionBounce.Clashed` (contact point, impact speed).
+- Clash feel has not been judged by a person.
