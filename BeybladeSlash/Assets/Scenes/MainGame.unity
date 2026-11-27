@@ -228,6 +228,7 @@ BoxCollider2D:
   m_EdgeRadius: 0
 --- !u!212 &260763886
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -273,6 +274,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
   m_Color: {r: 0.6792453, g: 0.16981132, b: 0.16981132, a: 1}
   m_FlipX: 0
@@ -282,7 +284,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!1 &519420028
 GameObject:
@@ -600,6 +601,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -750,6 +752,7 @@ BoxCollider2D:
   m_EdgeRadius: 0
 --- !u!212 &640675601
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -795,6 +798,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
   m_Color: {r: 0.6792453, g: 0.16981132, b: 0.16981132, a: 1}
   m_FlipX: 0
@@ -804,7 +808,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!1 &770760668
 GameObject:
@@ -964,6 +967,7 @@ BoxCollider2D:
   m_EdgeRadius: 0
 --- !u!212 &1047044269
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -1009,6 +1013,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
   m_Color: {r: 0.6792453, g: 0.16981132, b: 0.16981132, a: 1}
   m_FlipX: 0
@@ -1018,7 +1023,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!1 &1291197354
 GameObject:
@@ -1039,6 +1043,7 @@ GameObject:
   m_IsActive: 1
 --- !u!212 &1291197356
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -1084,6 +1089,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
   m_Color: {r: 0.056400698, g: 0, b: 0.8113208, a: 1}
   m_FlipX: 0
@@ -1093,7 +1099,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!4 &1291197357
 Transform:
@@ -1168,7 +1173,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3784430399327591728, guid: f24d49598735598418b466f0a39750c7, type: 3}
       propertyPath: m_Mass
-      value: 1.1309735
+      value: 1.0751317
       objectReference: {fileID: 0}
     - target: {fileID: 3784430399327591728, guid: f24d49598735598418b466f0a39750c7, type: 3}
       propertyPath: m_UseAutoMass
@@ -1531,6 +1536,7 @@ BoxCollider2D:
   m_EdgeRadius: 0
 --- !u!212 &2112094651
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -1576,6 +1582,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
   m_Color: {r: 0.6792453, g: 0.16981132, b: 0.16981132, a: 1}
   m_FlipX: 0
@@ -1585,7 +1592,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!1001 &3282485169197296831
 PrefabInstance:
@@ -1645,15 +1651,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3784430399327591728, guid: f24d49598735598418b466f0a39750c7, type: 3}
       propertyPath: m_Mass
-      value: 1.1309735
+      value: 1.0751317
       objectReference: {fileID: 0}
     - target: {fileID: 3784430399327591728, guid: f24d49598735598418b466f0a39750c7, type: 3}
       propertyPath: m_UseAutoMass
       value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3784430399327591728, guid: f24d49598735598418b466f0a39750c7, type: 3}
-      propertyPath: m_CollisionDetection
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8300791865441727390, guid: f24d49598735598418b466f0a39750c7, type: 3}
       propertyPath: stopDuration
