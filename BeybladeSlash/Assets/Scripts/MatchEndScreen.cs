@@ -21,7 +21,8 @@ public class MatchEndScreen : MonoBehaviour
     [SerializeField] private Image slash;
     [SerializeField] private Image rays;
     [SerializeField] private RectTransform podium;
-    [SerializeField] private RectTransform tumbleweed;
+    [SerializeField] private RectTransform tumbleweed;     // moves and squashes
+    [SerializeField] private RectTransform tumbleweedTwigs; // turns inside it
 
     [Header("Winner")]
     [SerializeField] private RectTransform bey;
@@ -50,8 +51,14 @@ public class MatchEndScreen : MonoBehaviour
     private const float TumbleTravel = 760f; // the tumbleweed starts and ends this far to the side
     private const float TumblePeriod = 11f;  // seconds to drift across
     private const float TumbleRest = 1.5f;   // and to wait out of sight before the next pass
-    private const float TumbleHop = 16f;     // how far it lifts off the floor
-    private const int TumbleHops = 7;        // per pass
+    private const float BumpJumpLength = 330f; // distance covered by the jump off the podium
+
+    // The small hops on either side of the big jump, as distance covered and height, repeated in order
+    private static readonly Vector2[] Hops =
+    {
+        new Vector2(130f, 24f), new Vector2(70f, 8f), new Vector2(175f, 34f), new Vector2(95f, 13f),
+        new Vector2(55f, 5f), new Vector2(150f, 19f)
+    };
 
     private float spin;
     private float spinAngle;
@@ -212,20 +219,62 @@ public class MatchEndScreen : MonoBehaviour
         landingRing.enabled = false;
     }
 
-    // Drifts lazily across the stage, turning only as fast as it travels
+    // Drifts lazily across the stage, turning only as fast as it travels, until it bumps into the
+    // podium and is thrown up about as high as the podium stands
     private IEnumerator Tumble()
     {
         tumbleweed.gameObject.SetActive(true);
         float ground = tumbleweed.anchoredPosition.y;
+        float radius = tumbleweed.rect.width * 0.5f;
+        float bumpAt = podiumSpot.x - podium.rect.width * 0.5f - radius * 0.6f;
+        float jump = Mathf.Max(0f, podiumSpot.y + podium.rect.height * 0.5f - ground);
 
         for (float time = 0f; ; time += Time.deltaTime)
         {
             float t = Mathf.Min(time % (TumblePeriod + TumbleRest) / TumblePeriod, 1f);
             float across = Mathf.Lerp(-TumbleTravel, TumbleTravel, t);
-            float hop = (1f - Mathf.Cos(t * TumbleHops * 2f * Mathf.PI)) * 0.5f;
-            float roll = across / (tumbleweed.rect.width * 0.5f) * Mathf.Rad2Deg;
-            tumbleweed.anchoredPosition = new Vector2(across, ground + hop * TumbleHop);
-            tumbleweed.localRotation = Quaternion.Euler(0f, 0f, -roll);
+            float past = across - bumpAt;
+
+            float height;
+            float sinceTouch; // distance since it last hit something
+            float force;      // how much that hit squashes it
+            bool hitSide = false;
+            if (past >= 0f && past < BumpJumpLength)
+            {
+                float u = past / BumpJumpLength;
+                height = 4f * jump * u * (1f - u);
+                sinceTouch = past;
+                force = 0.24f;
+                hitSide = true;
+            }
+            else
+            {
+                // The hops are counted out from the bump and from the landing, so both fall on the floor
+                bool before = past < 0f;
+                float along = before ? -past : past - BumpJumpLength;
+                int i = 0;
+                float previous = jump; // height of the arc that ended where this one starts
+                while (along >= Hops[i % Hops.Length].x)
+                {
+                    along -= Hops[i % Hops.Length].x;
+                    previous = Hops[i % Hops.Length].y;
+                    i++;
+                }
+                Vector2 hop = Hops[i % Hops.Length];
+                float u = along / hop.x;
+                height = 4f * hop.y * u * (1f - u);
+                // Counting backwards before the bump, so the last touch is at the far end of the hop
+                sinceTouch = before ? hop.x - along : along;
+                force = Mathf.Min(0.18f, (before ? hop.y : previous) * 0.004f);
+            }
+
+            float wave = force * Mathf.Exp(-sinceTouch / 30f) * Mathf.Cos(sinceTouch / 17f);
+            // Flattens against the podium's side on the bump, and against the floor on a landing
+            tumbleweed.localScale = hitSide ? new Vector3(1f - wave, 1f + wave * 0.6f, 1f)
+                                            : new Vector3(1f + wave * 0.6f, 1f - wave, 1f);
+            float sink = hitSide ? 0f : wave * radius;
+            tumbleweed.anchoredPosition = new Vector2(across, ground + height - sink);
+            tumbleweedTwigs.localRotation = Quaternion.Euler(0f, 0f, -across / radius * Mathf.Rad2Deg);
             yield return null;
         }
     }
