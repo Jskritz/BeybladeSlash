@@ -1,36 +1,33 @@
 fileFormatVersion: 2
-guid: a3b06d79f0ed7624a941e8c60ef968b9
+guid: 74d671496c994a3449a7c0728c3dfc89
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -2469180185848068478
-    second: "\u2014Pngtree\u2014red painted arrow marks_814637_0"
+      213: 7592705411512800642
+    second: Streaks_0
   - first:
-      213: -6064344267616148859
-    second: "\u2014Pngtree\u2014red painted arrow marks_814637_1"
+      213: 1340572919027518141
+    second: Streaks_1
   - first:
-      213: 8142289624956113540
-    second: "\u2014Pngtree\u2014red painted arrow marks_814637_2"
+      213: -2151389240440707991
+    second: Streaks_2
   - first:
-      213: 4074159549398061586
-    second: "\u2014Pngtree\u2014red painted arrow marks_814637_3"
+      213: 5217045898215828259
+    second: Streaks_3
   - first:
-      213: -3098732541925747038
-    second: "\u2014Pngtree\u2014red painted arrow marks_814637_4"
+      213: 3270513844265582489
+    second: Streaks_4
   - first:
-      213: -4390665974785877894
-    second: "\u2014Pngtree\u2014red painted arrow marks_814637_5"
+      213: 3237200296284308957
+    second: Streaks_5
   - first:
-      213: 6900888205355638431
-    second: "\u2014Pngtree\u2014red painted arrow marks_814637_6"
-  - first:
-      213: -1036280427966645930
-    second: "\u2014Pngtree\u2014red painted arrow marks_814637_7"
+      213: 5262125332540278037
+    second: Streaks_6
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
     mipMapMode: 0
-    enableMipMap: 0
+    enableMipMap: 1
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -58,7 +55,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 2
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -67,12 +64,12 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 512
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -96,7 +93,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 2
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -105,7 +102,7 @@ TextureImporter:
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 4
-    buildTarget: iOS
+    buildTarget: Standalone
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
@@ -119,19 +116,6 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 4
     buildTarget: Android
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 4
-    buildTarget: Standalone
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
@@ -173,13 +157,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: "\u2014Pngtree\u2014red painted arrow marks_814637_0"
+      name: Streaks_0
       rect:
         serializedVersion: 2
-        x: 637
-        y: 860
-        width: 6
-        height: 6
+        x: 78
+        y: 328
+        width: 142
+        height: 121
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -188,20 +172,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 286c71804b5bbbdd0800000000000000
-      internalID: -2469180185848068478
+      spriteID: 28518690855be5960800000000000000
+      internalID: 7592705411512800642
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: "\u2014Pngtree\u2014red painted arrow marks_814637_1"
+      name: Streaks_1
       rect:
         serializedVersion: 2
-        x: 144
-        y: 339
-        width: 858
-        height: 520
+        x: 189
+        y: 415
+        width: 219
+        height: 65
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -210,20 +194,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5822015d40f17dba0800000000000000
-      internalID: -6064344267616148859
+      spriteID: dbac42a97fbaa9210800000000000000
+      internalID: 1340572919027518141
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: "\u2014Pngtree\u2014red painted arrow marks_814637_2"
+      name: Streaks_2
       rect:
         serializedVersion: 2
-        x: 604
-        y: 851
-        width: 11
-        height: 8
+        x: 313
+        y: 226
+        width: 156
+        height: 231
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -232,20 +216,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 4829bd136493ff070800000000000000
-      internalID: 8142289624956113540
+      spriteID: 9642fe562eab422e0800000000000000
+      internalID: -2151389240440707991
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: "\u2014Pngtree\u2014red painted arrow marks_814637_3"
+      name: Streaks_3
       rect:
         serializedVersion: 2
-        x: 144
-        y: 634
-        width: 11
-        height: 8
+        x: 37
+        y: 110
+        width: 63
+        height: 219
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -254,20 +238,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 212132c36825a8830800000000000000
-      internalID: 4074159549398061586
+      spriteID: 32b20147a9ba66840800000000000000
+      internalID: 5217045898215828259
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: "\u2014Pngtree\u2014red painted arrow marks_814637_4"
+      name: Streaks_4
       rect:
         serializedVersion: 2
-        x: 991
-        y: 582
-        width: 10
-        height: 6
+        x: 67
+        y: 27
+        width: 300
+        height: 101
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -276,20 +260,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2a69290cb271ff4d0800000000000000
-      internalID: -3098732541925747038
+      spriteID: 99f72707303336d20800000000000000
+      internalID: 3270513844265582489
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: "\u2014Pngtree\u2014red painted arrow marks_814637_5"
+      name: Streaks_5
       rect:
         serializedVersion: 2
-        x: 637
-        y: 333
-        width: 6
-        height: 6
+        x: 156
+        y: 4
+        width: 342
+        height: 200
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -298,20 +282,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a785e750f883113c0800000000000000
-      internalID: -4390665974785877894
+      spriteID: dd5c0de9488dcec20800000000000000
+      internalID: 3237200296284308957
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: "\u2014Pngtree\u2014red painted arrow marks_814637_6"
+      name: Streaks_6
       rect:
         serializedVersion: 2
-        x: 515
-        y: 37
-        width: 115
-        height: 34
+        x: 349
+        y: 76
+        width: 107
+        height: 217
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -320,30 +304,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f9ed7e2a241e4cf50800000000000000
-      internalID: 6900888205355638431
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: "\u2014Pngtree\u2014red painted arrow marks_814637_7"
-      rect:
-        serializedVersion: 2
-        x: 627
-        y: 43
-        width: 58
-        height: 23
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 659bb53f0746e91f0800000000000000
-      internalID: -1036280427966645930
+      spriteID: 515c5a92c13d60940800000000000000
+      internalID: 5262125332540278037
       vertices: []
       indices: 
       edges: []
@@ -352,7 +314,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -362,14 +324,13 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      "\u2014Pngtree\u2014red painted arrow marks_814637_0": -2469180185848068478
-      "\u2014Pngtree\u2014red painted arrow marks_814637_1": -6064344267616148859
-      "\u2014Pngtree\u2014red painted arrow marks_814637_2": 8142289624956113540
-      "\u2014Pngtree\u2014red painted arrow marks_814637_3": 4074159549398061586
-      "\u2014Pngtree\u2014red painted arrow marks_814637_4": -3098732541925747038
-      "\u2014Pngtree\u2014red painted arrow marks_814637_5": -4390665974785877894
-      "\u2014Pngtree\u2014red painted arrow marks_814637_6": 6900888205355638431
-      "\u2014Pngtree\u2014red painted arrow marks_814637_7": -1036280427966645930
+      Streaks_0: 7592705411512800642
+      Streaks_1: 1340572919027518141
+      Streaks_2: -2151389240440707991
+      Streaks_3: 5217045898215828259
+      Streaks_4: 3270513844265582489
+      Streaks_5: 3237200296284308957
+      Streaks_6: 5262125332540278037
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

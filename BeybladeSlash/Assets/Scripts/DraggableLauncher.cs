@@ -13,6 +13,13 @@ public class DraggableLauncher : MonoBehaviour
 
     private Camera cam;
 
+    // The launch being aimed, for whatever draws the bey
+    public Vector2 AimDirection { get; private set; }
+    public float Charge { get; private set; } // 0 to 1 of the full launch
+
+    // Raised with the launch direction and charge
+    public event System.Action<Vector2, float> Launched;
+
     // A bey can only be grabbed below this speed, and a launched bey stops dead once under it
     public float stopVelocityThreshold = 0.1f;
 
@@ -28,6 +35,7 @@ public class DraggableLauncher : MonoBehaviour
     void OnDisable()
     {
         isDragging = false;
+        Charge = 0f;
     }
 
     void Update()
@@ -59,6 +67,8 @@ public class DraggableLauncher : MonoBehaviour
         }
 
         // Do NOT move the object with the mouse while dragging
+        if (isDragging)
+            UpdateAim();
 
         if (isDragging && Mouse.current.leftButton.wasReleasedThisFrame)
         {
@@ -75,7 +85,17 @@ public class DraggableLauncher : MonoBehaviour
 
             rb.AddForce(launchDir * force, ForceMode2D.Impulse);
             launched = true;
+            Launched?.Invoke(launchDir, force / maxLaunchForce);
+            Charge = 0f;
         }
+    }
+
+    private void UpdateAim()
+    {
+        Vector3 pointerWorldPos = cam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+        Vector2 dragVector = startObjPos - pointerWorldPos;
+        AimDirection = dragVector.normalized;
+        Charge = Mathf.Clamp01(dragVector.magnitude / maxDragDistance);
     }
 
     // Checks if the pointer is over this object's collider

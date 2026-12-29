@@ -17,7 +17,7 @@ public class DamageVisualSettings : ScriptableObject
     [Tooltip("From least to most damaged")]
     public CrackStage[] crackStages;
 
-    [Tooltip("Spin animation speed of a broken bey, as a share of the undamaged speed")]
+    [Tooltip("Spin speed of a broken bey, as a share of the undamaged speed")]
     [Range(0f, 1f)] public float brokenSpinSpeed = 0.3f;
 
     [Header("Screen warning")]
