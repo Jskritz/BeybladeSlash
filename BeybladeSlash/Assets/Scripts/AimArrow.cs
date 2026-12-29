@@ -15,7 +15,7 @@ public class AimArrow : MonoBehaviour
     [SerializeField, Min(0f)] private float startDistance = 0.75f;
 
     [Tooltip("Shaft length with no pull and with a full pull")]
-    [SerializeField] private Vector2 shaftLength = new Vector2(0.2f, 4.7f);
+    [SerializeField] private Vector2 shaftLength = new Vector2(0.2f, 3.3f);
 
     [Tooltip("How far the head sits back over the end of the shaft, hiding the cut chevron")]
     [SerializeField, Min(0f)] private float headOverlap = 0.15f;
