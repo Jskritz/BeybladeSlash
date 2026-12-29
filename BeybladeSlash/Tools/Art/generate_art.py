@@ -294,21 +294,19 @@ def vignette():
 
 
 def arrow():
-    """The aiming arrow: three chevrons growing toward the tip."""
-    w, h = 858, 520
-    img = canvas(w, h)
-    d = ImageDraw.Draw(img)
-    for i, (x, height, colour) in enumerate([(30, 190, (255, 150, 30)), (270, 290, (255, 190, 40)),
-                                             (520, 440, (255, 232, 90))]):
-        head = 300 if i == 2 else 190
-        thick = head * 0.62
-        top, mid = h / 2 - height / 2, h / 2
-        pts = [(x, top), (x + thick, top), (x + head + (20 if i == 2 else 0), mid), (x + thick, h - top),
-               (x, h - top), (x + head - thick, mid)]
-        pts = [(px * SS, py * SS) for px, py in pts]
-        d.polygon(pts, fill=colour + (110 + i * 60,))
-        d.line(pts + pts[:2], fill=(255, 250, 220, 140 + i * 50), width=8 * SS, joint="curve")
-    return shrink(img)
+    """The aiming arrow: a chevron that repeats along the shaft, and a head that rides its tip."""
+    def chevron(w, h, left, thick, point, colour):
+        img = canvas(w, h)
+        pts = [(left, 8), (left + thick, 8), (left + thick + point, h / 2), (left + thick, h - 8),
+               (left, h - 8), (left + point, h / 2)]
+        pts = [(x * SS, y * SS) for x, y in pts]
+        d = ImageDraw.Draw(img)
+        d.polygon(pts, fill=colour)
+        d.line(pts + pts[:2], fill=(255, 250, 220, 255), width=7 * SS, joint="curve")
+        return shrink(img)
+
+    save(chevron(128, 160, 6, 56, 56, (255, 166, 34, 255)), ART / "Arena" / "ArrowSegment.png")
+    save(chevron(230, 276, 6, 110, 108, (255, 232, 90, 255)), ART / "Arena" / "ArrowHead.png")
 
 
 def arena_floor():
@@ -375,7 +373,7 @@ def main():
     save(ember(), ART / "Beys" / "Ember.png")
     cracks()
     vignette()
-    save(arrow(), ART / "Arena" / "Arrow.png")
+    arrow()
     save(arena_floor(), ART / "Arena" / "Floor.png")
     save(wall(False), ART / "Arena" / "WallHorizontal.png")
     save(wall(True), ART / "Arena" / "WallVertical.png")

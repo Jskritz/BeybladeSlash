@@ -58,6 +58,7 @@ public class DraggableLauncher : MonoBehaviour
             if (IsPointerOverObject(pointerWorldPos))
             {
                 isDragging = true;
+                AimDirection = Vector2.zero;
                 startPointerPos = pointerWorldPos;
                 startObjPos = transform.position;
                 rb.linearVelocity = Vector2.zero;

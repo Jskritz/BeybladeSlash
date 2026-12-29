@@ -488,7 +488,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DragArrowIndicator
   launcher: {fileID: 0}
-  arrowPrefab: {fileID: 1342680132635478270, guid: 4f06571c9d390a244913082c17dd80ec, type: 3}
+  arrowPrefab: {fileID: 2193834749939138505, guid: 4f06571c9d390a244913082c17dd80ec, type: 3}
 --- !u!114 &353928627263073348
 MonoBehaviour:
   m_ObjectHideFlags: 0
