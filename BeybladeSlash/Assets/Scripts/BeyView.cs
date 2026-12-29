@@ -37,6 +37,7 @@ public class BeyView : MonoBehaviour
     private Vector2 squashNormal = Vector2.right;
     private float squash;       // positive flattens along squashNormal, negative stretches
     private float squashAge;
+    private bool squashAnchored; // flattens against what was hit instead of toward the middle
     private float flashLeft;
     private float sparkDue;
     private int nextSpark;
@@ -65,7 +66,7 @@ public class BeyView : MonoBehaviour
 
     public void Launch(Vector2 direction, float power)
     {
-        Squash(direction, -settings.launchStretch * power);
+        Squash(direction, -settings.launchStretch * power, false);
         leanSpeed += direction * (settings.impactTip * power);
     }
 
@@ -76,14 +77,16 @@ public class BeyView : MonoBehaviour
             return;
 
         float strength = Mathf.Sqrt(Mathf.Clamp01(speed / settings.fullImpactSpeed));
-        Squash(normal, settings.impactSquash * strength);
+        // A wall doesn't give, so the bey must stay against it while it flattens
+        Squash(normal, settings.impactSquash * strength, !fromBey);
         leanSpeed += normal * (settings.impactTip * strength);
         if (fromBey)
             flashLeft = settings.flashTime * Mathf.Lerp(0.5f, 1f, strength);
     }
 
-    private void Squash(Vector2 normal, float amount)
+    private void Squash(Vector2 normal, float amount, bool anchored)
     {
+        squashAnchored = anchored;
         squashNormal = normal;
         squash = amount;
         squashAge = 0f;
@@ -154,6 +157,9 @@ public class BeyView : MonoBehaviour
         float wave = squash * Mathf.Exp(-settings.wobbleDamping * squashAge) *
                      Mathf.Cos(squashAge * settings.wobbleRate * 2f * Mathf.PI);
         SetStretch(squashAxis, squashCounter, squashNormal, 1f - wave, 1f + wave * 0.7f);
+
+        // Moves the middle by as much as the edge would have pulled away (half a bey width from it)
+        squashAxis.localPosition = squashAnchored ? -squashNormal * (wave * 0.5f) : Vector2.zero;
     }
 
     // Scales along a direction without turning what is inside
