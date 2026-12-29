@@ -48,9 +48,7 @@ public class MatchEndScreen : MonoBehaviour
     private const float PopTime = 0.25f;     // for things punching into view
     private const float FlightLift = 160f;   // height of the arc to the podium,
     private const float FlightCeiling = 200f; // which stops here so the bey stays on screen
-    private const float TumbleTravel = 760f; // the tumbleweed starts and ends this far to the side
-    private const float TumblePeriod = 11f;  // seconds to drift across
-    private const float TumbleRest = 1.5f;   // and to wait out of sight before the next pass
+    private const float TumbleSpeed = 138f;  // units a second as the tumbleweed drifts across
     private const float BumpJumpLength = 330f; // distance covered by the jump off the podium
 
     // The small hops on either side of the big jump, as distance covered and height, repeated in order
@@ -219,8 +217,8 @@ public class MatchEndScreen : MonoBehaviour
         landingRing.enabled = false;
     }
 
-    // Drifts lazily across the stage, turning only as fast as it travels, until it bumps into the
-    // podium and is thrown up about as high as the podium stands
+    // Drifts lazily across the stage once, turning only as fast as it travels. When it bumps into
+    // the podium it is thrown up about as high as the podium stands.
     private IEnumerator Tumble()
     {
         tumbleweed.gameObject.SetActive(true);
@@ -229,10 +227,11 @@ public class MatchEndScreen : MonoBehaviour
         float bumpAt = podiumSpot.x - podium.rect.width * 0.5f - radius * 0.6f;
         float jump = Mathf.Max(0f, podiumSpot.y + podium.rect.height * 0.5f - ground);
 
-        for (float time = 0f; ; time += Time.deltaTime)
+        // Starts and ends just out of sight, however wide the screen is
+        float edge = panel.rect.width * 0.5f + radius * 1.3f;
+
+        for (float across = -edge; across < edge; across += TumbleSpeed * Time.deltaTime)
         {
-            float t = Mathf.Min(time % (TumblePeriod + TumbleRest) / TumblePeriod, 1f);
-            float across = Mathf.Lerp(-TumbleTravel, TumbleTravel, t);
             float past = across - bumpAt;
 
             float height;
@@ -277,6 +276,7 @@ public class MatchEndScreen : MonoBehaviour
             tumbleweedTwigs.localRotation = Quaternion.Euler(0f, 0f, -across / radius * Mathf.Rad2Deg);
             yield return null;
         }
+        tumbleweed.gameObject.SetActive(false);
     }
 
     private void Update()
