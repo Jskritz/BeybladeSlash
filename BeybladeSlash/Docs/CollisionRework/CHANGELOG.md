@@ -106,8 +106,8 @@ The four runs added in step 7 (`hit_still_mirror`, `chase_near_17_14`, `settle_*
 ## Not changed or not tested
 
 - Launching, relaunch rules and the aiming arrow are unchanged. The tests do not use mouse input.
-- The pause still zeroes speed while frozen. `DraggableLauncher` reads that as "stopped",
-  so after a clash that pauses them, both beys can be grabbed again at any speed. The old script did the same.
+- The pause still zeroes speed while frozen. `DraggableLauncher` ignores a frozen bey, and only lets a bey
+  be grabbed below `stopVelocityThreshold`, however it came to be moving.
 - Interpolation is still off.
 - The spark effects have not been judged by a person, or tried on a phone.
 
