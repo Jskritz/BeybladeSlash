@@ -13,7 +13,7 @@ public class DraggableLauncher : MonoBehaviour
 
     private Camera cam;
 
-    // Add a velocity threshold to determine when to stop
+    // A bey can only be grabbed below this speed, and a launched bey stops dead once under it
     public float stopVelocityThreshold = 0.1f;
 
     void Awake()
@@ -24,19 +24,26 @@ public class DraggableLauncher : MonoBehaviour
             Debug.LogWarning("DraggableLauncher requires a Rigidbody2D component.");
     }
 
+    // Disabling the launcher drops any aim in progress
+    void OnDisable()
+    {
+        isDragging = false;
+    }
+
     void Update()
     {
         // Only zero the velocity, do not set kinematic, so it can still interact and bounce
-        if (launched && rb.linearVelocity.magnitude < stopVelocityThreshold && !isDragging)
+        // The impact pause reads as zero speed, but the bey carries on once it ends
+        bool isSlow = rb.simulated && rb.linearVelocity.magnitude < stopVelocityThreshold;
+
+        if (launched && isSlow && !isDragging)
         {
             rb.linearVelocity = Vector2.zero;
             rb.angularVelocity = 0f;
             launched = false;
         }
 
-        if (launched) return;
-
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        if (isSlow && Mouse.current.leftButton.wasPressedThisFrame)
         {
             Vector3 pointerWorldPos = cam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
             pointerWorldPos.z = 0;
