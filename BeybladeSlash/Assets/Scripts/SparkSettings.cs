@@ -39,4 +39,7 @@ public class SparkSettings : ScriptableObject
     [Tooltip("Shortest and longest time a wall spark lasts, in seconds")]
     public Vector2 wallSparkLifetime = new Vector2(0.1f, 0.25f);
     [Min(0f)] public float wallSparkWidth = 0.08f;
+    [Tooltip("A bey at least this fast throws extra sparks. A full power launch starts at about 23.")]
+    [Min(0f)] public float wallFastSpeed = 17f;
+    [Min(0)] public int wallFastExtraSparks = 6;
 }

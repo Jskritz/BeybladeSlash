@@ -31,3 +31,5 @@ MonoBehaviour:
   wallSparkSpeed: {x: 3, y: 10}
   wallSparkLifetime: {x: 0.1, y: 0.25}
   wallSparkWidth: 0.08
+  wallFastSpeed: 17
+  wallFastExtraSparks: 6

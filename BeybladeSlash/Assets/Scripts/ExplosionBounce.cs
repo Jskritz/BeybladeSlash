@@ -12,8 +12,9 @@ public class ExplosionBounce : MonoBehaviour
     // Raised once per clash with the contact point, contact normal and impact speed, e.g. to spawn sparks
     public static event Action<Vector2, Vector2, float> Clashed;
 
-    // Raised on every wall hit with the contact point, the normal pointing off the wall and the impact speed
-    public static event Action<Vector2, Vector2, float> WallHit;
+    // Raised on every wall hit with the contact point, the normal pointing off the wall, the speed
+    // into the wall and the bey's whole speed
+    public static event Action<Vector2, Vector2, float, float> WallHit;
 
     private float lastExplosionTime = -999f;
     private Rigidbody2D rb;
@@ -49,7 +50,8 @@ public class ExplosionBounce : MonoBehaviour
         if (Vector2.Dot(normal, rb.position - contact.point) < 0f)
             normal = -normal;
 
-        WallHit?.Invoke(contact.point, normal, -Vector2.Dot(velocityBeforeStep, normal));
+        float impactSpeed = -Vector2.Dot(velocityBeforeStep, normal);
+        WallHit?.Invoke(contact.point, normal, impactSpeed, velocityBeforeStep.magnitude);
     }
 
     private void Clash(Collision2D collision)

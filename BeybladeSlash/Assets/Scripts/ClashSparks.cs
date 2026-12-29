@@ -51,17 +51,20 @@ public class ClashSparks : MonoBehaviour
     }
 
     // A smaller spray with no flash. The normal points off the wall.
-    private void PlayWallHit(Vector2 point, Vector2 normal, float impactSpeed)
+    private void PlayWallHit(Vector2 point, Vector2 normal, float impactSpeed, float speed)
     {
         if (settings == null || impactSpeed < settings.wallMinImpactSpeed)
             return;
 
-        float strength = Mathf.Clamp01(impactSpeed / settings.fullStrengthSpeed);
+        // The bey's whole speed sets the strength, so a fast shallow hit still looks fast
+        float strength = Mathf.Clamp01(speed / settings.fullStrengthSpeed);
         Vector3 position = new Vector3(point.x, point.y, transform.position.z);
 
         // Turning this way from the wall line, or the opposite way from its other end, leads off the wall
         Vector2 wallLine = Vector2.Perpendicular(-normal);
         int count = Mathf.RoundToInt(Between(settings.wallSparkCount, strength));
+        if (speed >= settings.wallFastSpeed)
+            count += settings.wallFastExtraSparks;
         float topSpeed = Between(settings.wallSparkSpeed, strength);
 
         for (int i = 0; i < count; i++)
