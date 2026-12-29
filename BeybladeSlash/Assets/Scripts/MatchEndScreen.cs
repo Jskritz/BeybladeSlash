@@ -48,7 +48,10 @@ public class MatchEndScreen : MonoBehaviour
     private const float FlightLift = 160f;   // height of the arc to the podium,
     private const float FlightCeiling = 200f; // which stops here so the bey stays on screen
     private const float TumbleTravel = 760f; // the tumbleweed starts and ends this far to the side
-    private const float TumblePeriod = 3.4f;
+    private const float TumblePeriod = 11f;  // seconds to drift across
+    private const float TumbleRest = 1.5f;   // and to wait out of sight before the next pass
+    private const float TumbleHop = 16f;     // how far it lifts off the floor
+    private const int TumbleHops = 7;        // per pass
 
     private float spin;
     private float spinAngle;
@@ -209,7 +212,7 @@ public class MatchEndScreen : MonoBehaviour
         landingRing.enabled = false;
     }
 
-    // Rolls and bounces across the stage, again and again
+    // Drifts lazily across the stage, turning only as fast as it travels
     private IEnumerator Tumble()
     {
         tumbleweed.gameObject.SetActive(true);
@@ -217,10 +220,12 @@ public class MatchEndScreen : MonoBehaviour
 
         for (float time = 0f; ; time += Time.deltaTime)
         {
-            float t = time / TumblePeriod % 1f;
-            float bounce = Mathf.Abs(Mathf.Sin(t * 5f * Mathf.PI));
-            tumbleweed.anchoredPosition = new Vector2(Mathf.Lerp(-TumbleTravel, TumbleTravel, t), ground + bounce * 70f);
-            tumbleweed.localRotation = Quaternion.Euler(0f, 0f, -t * 1440f);
+            float t = Mathf.Min(time % (TumblePeriod + TumbleRest) / TumblePeriod, 1f);
+            float across = Mathf.Lerp(-TumbleTravel, TumbleTravel, t);
+            float hop = (1f - Mathf.Cos(t * TumbleHops * 2f * Mathf.PI)) * 0.5f;
+            float roll = across / (tumbleweed.rect.width * 0.5f) * Mathf.Rad2Deg;
+            tumbleweed.anchoredPosition = new Vector2(across, ground + hop * TumbleHop);
+            tumbleweed.localRotation = Quaternion.Euler(0f, 0f, -roll);
             yield return null;
         }
     }

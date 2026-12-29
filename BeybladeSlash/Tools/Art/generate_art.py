@@ -396,24 +396,65 @@ def rays():
 
 
 def tumbleweed():
-    """A ball of dry twigs: all that turns up to a draw."""
-    size = 256
+    """A scraggly ball of dry, forked twigs with gaps to see through: all that turns up to a draw."""
+    size = 384
     img = canvas(size)
     d = ImageDraw.Draw(img)
-    rng = random.Random(21)
+    rng = random.Random(11)
     centre = size * SS / 2
-    twigs = []
-    for _ in range(46):
-        radius = rng.uniform(40, 112) * SS
-        start = rng.uniform(0, 360)
-        dx, dy = rng.uniform(-14, 14) * SS, rng.uniform(-14, 14) * SS
-        radius = min(radius, centre - max(abs(dx), abs(dy)) - 8 * SS)
-        box = [centre + dx - radius, centre + dy - radius * 0.88, centre + dx + radius, centre + dy + radius * 0.88]
-        twigs.append((box, start, start + rng.uniform(80, 210), rng.choice(
-            [(214, 166, 92, 255), (176, 126, 66, 255), (242, 206, 130, 255)])))
-    for box, a0, a1, colour in twigs:
-        d.arc(box, a0, a1, fill=INK, width=11 * SS)
-        d.arc(box, a0, a1, fill=colour, width=5 * SS)
+    reach = 0.42 * size * SS
+    tans = [(150, 104, 56, 255), (190, 140, 76, 255), (232, 192, 116, 255)]
+
+    def point(radius, angle):
+        return (centre + math.cos(angle) * radius * reach, centre + math.sin(angle) * radius * reach)
+
+    def stroke(points, width, colour):
+        d.line(points, fill=colour, width=int(width * SS), joint="curve")
+        h = width * SS / 2
+        for x, y in (points[0], points[-1]):
+            d.ellipse([x - h, y - h, x + h, y + h], fill=colour)
+
+    def twig(points, width, colour):
+        stroke(points, width * 1.35 + 5, INK)
+        stroke(points, width * 1.35, colour)
+
+    def fork(x, y, heading, length, width, colour):
+        """A crooked branch that splits into smaller ones."""
+        points = [(x, y)]
+        for _ in range(3):
+            heading += rng.uniform(-0.6, 0.6)
+            x, y = x + math.cos(heading) * length / 3, y + math.sin(heading) * length / 3
+            # Tips that stray too far are bent back, which keeps the ball roughly round
+            stray = math.hypot(x - centre, y - centre) / reach
+            if stray > 1.08:
+                x, y = centre + (x - centre) * 1.08 / stray, centre + (y - centre) * 1.08 / stray
+            points.append((x, y))
+        twig(points, width, colour)
+        if width > 3.4:
+            for side in (-1, 1):
+                fork(*points[rng.choice((2, 3))], heading + side * rng.uniform(0.5, 1.2),
+                     length * 0.62, width * 0.68, colour)
+
+    # A few long hoops hold it together
+    def hoop(colour):
+        start, sweep = rng.uniform(0, 2 * math.pi), rng.uniform(2.6, 4.2)
+        radius, tilt = rng.uniform(0.78, 0.98), rng.uniform(-0.12, 0.12)
+        twig([point(radius + tilt * k / 6 + rng.uniform(-0.05, 0.05), start + sweep * k / 10)
+              for k in range(11)], 5.0, colour)
+
+    # Back to front, darker to lighter, with branches crossing from every side
+    for colour in tans:
+        hoop(colour)
+        hoop(colour)
+        for i in range(6):
+            angle = i * 2 * math.pi / 6 + rng.uniform(-0.5, 0.5)
+            x, y = point(rng.uniform(0.55, 0.9), angle)
+            heading = angle + math.pi + rng.uniform(-1.0, 1.0)  # inwards and across
+            fork(x, y, heading, reach * rng.uniform(0.8, 1.15), rng.uniform(5.0, 6.5), colour)
+        for _ in range(8):  # ragged ends poking out of the rim
+            angle = rng.uniform(0, 2 * math.pi)
+            bend = angle + rng.uniform(-0.9, 0.9)
+            twig([point(0.82, angle), point(0.98, angle + 0.08), point(rng.uniform(1.08, 1.16), bend)], 3.2, colour)
     return shrink(img)
 
 
