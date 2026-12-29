@@ -360,6 +360,104 @@ def wall(vertical):
     return img.transpose(Image.TRANSPOSE) if vertical else img
 
 
+def podium():
+    """A three tier stadium stand for the winner, lit along each lip."""
+    w, h = 520, 250
+    img = canvas(w, h)
+    d = ImageDraw.Draw(img)
+
+    def tier(width, top, height, face, lid):
+        x0, x1 = (w - width) / 2, (w + width) / 2
+        lip = 17  # half the height of the oval lid
+        def box(y):
+            return [x0 * SS, (y - lip) * SS, x1 * SS, (y + lip) * SS]
+        d.ellipse(box(top + height), fill=face, outline=INK, width=5 * SS)
+        d.rectangle([x0 * SS, top * SS, x1 * SS, (top + height) * SS], fill=face)
+        for x in (x0, x1):
+            d.line([(x * SS, top * SS), (x * SS, (top + height) * SS)], fill=INK, width=5 * SS)
+        d.ellipse(box(top), fill=lid, outline=(150, 232, 255, 255), width=5 * SS)
+
+    tier(500, 160, 62, (38, 34, 72, 255), (70, 66, 120, 255))
+    tier(370, 98, 56, (52, 50, 92, 255), (84, 82, 138, 255))
+    tier(250, 30, 58, (70, 66, 120, 255), (112, 108, 172, 255))
+    for x in (-62, 0, 62):  # gold chevrons on the front of the top tier
+        cx = w / 2 + x
+        poly(d, [((cx + dx) * SS, y * SS) for dx, y in
+                 ((-18, 57), (0, 69), (18, 57), (18, 70), (0, 82), (-18, 70))], (255, 196, 40, 255), 3)
+    return shrink(img)
+
+
+def rays():
+    """Light beams fanning out behind the winner, tinted and turned in game."""
+    def alpha(r, a):
+        beam = np.clip((np.cos(a * 14) - 0.2) * 3, 0, 1)
+        return beam * np.clip((1 - r) / 0.6, 0, 1) * np.clip(r / 0.12, 0, 1)
+    return radial(1024, alpha)
+
+
+def tumbleweed():
+    """A scraggly ball of dry, forked twigs with gaps to see through: all that turns up to a draw."""
+    size = 384
+    img = canvas(size)
+    d = ImageDraw.Draw(img)
+    rng = random.Random(11)
+    centre = size * SS / 2
+    reach = 0.42 * size * SS
+    tans = [(150, 104, 56, 255), (190, 140, 76, 255), (232, 192, 116, 255)]
+
+    def point(radius, angle):
+        return (centre + math.cos(angle) * radius * reach, centre + math.sin(angle) * radius * reach)
+
+    def stroke(points, width, colour):
+        d.line(points, fill=colour, width=int(width * SS), joint="curve")
+        h = width * SS / 2
+        for x, y in (points[0], points[-1]):
+            d.ellipse([x - h, y - h, x + h, y + h], fill=colour)
+
+    def twig(points, width, colour):
+        stroke(points, width * 1.35 + 5, INK)
+        stroke(points, width * 1.35, colour)
+
+    def fork(x, y, heading, length, width, colour):
+        """A crooked branch that splits into smaller ones."""
+        points = [(x, y)]
+        for _ in range(3):
+            heading += rng.uniform(-0.6, 0.6)
+            x, y = x + math.cos(heading) * length / 3, y + math.sin(heading) * length / 3
+            # Tips that stray too far are bent back, which keeps the ball roughly round
+            stray = math.hypot(x - centre, y - centre) / reach
+            if stray > 1.08:
+                x, y = centre + (x - centre) * 1.08 / stray, centre + (y - centre) * 1.08 / stray
+            points.append((x, y))
+        twig(points, width, colour)
+        if width > 3.4:
+            for side in (-1, 1):
+                fork(*points[rng.choice((2, 3))], heading + side * rng.uniform(0.5, 1.2),
+                     length * 0.62, width * 0.68, colour)
+
+    # A few long hoops hold it together
+    def hoop(colour):
+        start, sweep = rng.uniform(0, 2 * math.pi), rng.uniform(2.6, 4.2)
+        radius, tilt = rng.uniform(0.78, 0.98), rng.uniform(-0.12, 0.12)
+        twig([point(radius + tilt * k / 6 + rng.uniform(-0.05, 0.05), start + sweep * k / 10)
+              for k in range(11)], 5.0, colour)
+
+    # Back to front, darker to lighter, with branches crossing from every side
+    for colour in tans:
+        hoop(colour)
+        hoop(colour)
+        for i in range(6):
+            angle = i * 2 * math.pi / 6 + rng.uniform(-0.5, 0.5)
+            x, y = point(rng.uniform(0.55, 0.9), angle)
+            heading = angle + math.pi + rng.uniform(-1.0, 1.0)  # inwards and across
+            fork(x, y, heading, reach * rng.uniform(0.8, 1.15), rng.uniform(5.0, 6.5), colour)
+        for _ in range(8):  # ragged ends poking out of the rim
+            angle = rng.uniform(0, 2 * math.pi)
+            bend = angle + rng.uniform(-0.9, 0.9)
+            twig([point(0.82, angle), point(0.98, angle + 0.08), point(rng.uniform(1.08, 1.16), bend)], 3.2, colour)
+    return shrink(img)
+
+
 def main():
     for name, style in STYLES.items():
         body = bey_body(style)
@@ -377,6 +475,9 @@ def main():
     save(arena_floor(), ART / "Arena" / "Floor.png")
     save(wall(False), ART / "Arena" / "WallHorizontal.png")
     save(wall(True), ART / "Arena" / "WallVertical.png")
+    save(podium(), ART / "UI" / "Podium.png")
+    save(rays(), ART / "UI" / "Rays.png")
+    save(tumbleweed(), ART / "UI" / "Tumbleweed.png")
 
 
 if __name__ == "__main__":

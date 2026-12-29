@@ -13,3 +13,9 @@ Change the script and run it to redraw. Unity keeps the import settings.
 - `Assets/Settings/CrimsonDesign.asset` and `AzureDesign.asset` hold each bey's look and no gameplay values.
 
 The blade tips reach 8% past the solid collider, set by the scale of `CharacterVisual` in `Character.prefab`.
+
+## The win window
+
+`Assets/Prefabs/WinWindow.prefab`, run by `MatchEndScreen`. Two shutters close over the arena, a copy of the
+winning bey is carried from where it was to the podium, and a draw sends a tumbleweed once past the empty podium.
+Timing and layout are fields on the prefab. It only reads the match, so each device plays it on its own.
