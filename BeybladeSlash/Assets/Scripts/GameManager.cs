@@ -21,14 +21,51 @@ public class GameManager : MonoBehaviour
 
     public event Action<MatchState> MatchEnded;
 
+    // Raised when play starts in a freshly loaded match
+    public static event Action Began;
+
+    // Nothing runs until the match begins: no clock, no result and no grabbing
+    private bool isRunning;
+
     // Another device runs the match, and this one only shows the state it is given
     public bool IsRemote { get; set; }
 
-    // Holds the clock and the result while the players get ready
-    public bool IsPaused { get; set; }
-
     // Takes over from the local rematch when set
     public Action RematchOverride { get; set; }
+
+    // Whether this device's player controls the bey in that slot
+    public bool IsPlayedHere(int slot) => playedHere != null && playedHere(slot);
+
+    private Predicate<int> playedHere;
+
+    private void Awake() => Hold();
+
+    public void Hold()
+    {
+        isRunning = false;
+        playedHere = null;
+        AcceptInput(slot => false);
+    }
+
+    // Starts the match with both beys played on this device
+    public void Begin() => Begin(slot => true);
+
+    // Starts the match with this device playing one bey
+    public void Begin(int ownSlot) => Begin(slot => slot == ownSlot);
+
+    private void Begin(Predicate<int> isPlayedHere)
+    {
+        isRunning = true;
+        playedHere = isPlayedHere;
+        AcceptInput(isPlayedHere);
+        Began?.Invoke();
+    }
+
+    private void AcceptInput(Predicate<int> isPlayedHere)
+    {
+        for (int i = 0; i < beys.Length; i++)
+            beys[i].GetComponent<DraggableLauncher>().enabled = isPlayedHere(i);
+    }
 
     public void ApplyState(MatchState next)
     {
@@ -48,14 +85,14 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        if (!IsRemote && !IsPaused && !state.IsOver)
+        if (isRunning && !IsRemote && !state.IsOver)
             state.elapsed += Time.deltaTime;
     }
 
     // Checked after all of a frame's hits, so that both beys breaking at once is seen as one event
     private void LateUpdate()
     {
-        if (IsRemote || IsPaused || state.IsOver)
+        if (!isRunning || IsRemote || state.IsOver)
             return;
 
         for (int i = 0; i < beys.Length; i++)

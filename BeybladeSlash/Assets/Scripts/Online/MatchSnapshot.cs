@@ -21,11 +21,13 @@ public struct BeySnapshot : INetworkSerializable
     public Vector2 position;
     public float angle;
     public bool canGrab;
+    public bool frozen; // held still by the impact pause
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
     {
         serializer.SerializeValue(ref position);
         serializer.SerializeValue(ref angle);
         serializer.SerializeValue(ref canGrab);
+        serializer.SerializeValue(ref frozen);
     }
 }

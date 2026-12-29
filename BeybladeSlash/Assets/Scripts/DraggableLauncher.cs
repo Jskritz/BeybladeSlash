@@ -6,7 +6,10 @@ using UnityEngine.InputSystem;
 public class DraggableLauncher : MonoBehaviour
 {
     public bool isDragging { get; private set; }
-    public float maxDragDistance => launcher.maxDragDistance;
+
+    // The launch being aimed, for whatever draws the bey
+    public Vector2 AimDirection { get; private set; }
+    public float Charge { get; private set; } // 0 to 1 of the full launch
 
     // Where the commands go. A device that joined a match sends them to the host instead.
     public IBeyCommands Commands { get; set; }
@@ -25,15 +28,19 @@ public class DraggableLauncher : MonoBehaviour
     }
 
     // Disabling the input drops any aim in progress
-    private void OnDisable() => isDragging = false;
+    private void OnDisable() => CancelAim();
 
-    public void CancelAim() => isDragging = false;
+    public void CancelAim()
+    {
+        isDragging = false;
+        Charge = 0f;
+    }
 
     private void Update()
     {
         // A hit ends the aim
         if (isDragging && Commands.IsHoldBroken)
-            isDragging = false;
+            CancelAim();
 
         Pointer pointer = Pointer.current;
         if (pointer == null)
@@ -44,15 +51,23 @@ public class DraggableLauncher : MonoBehaviour
         if (pointer.press.wasPressedThisFrame && Commands.CanGrab && grabArea.OverlapPoint(pointerPosition))
         {
             isDragging = true;
+            AimDirection = Vector2.zero;
             grabPosition = transform.position;
             Commands.Grab();
         }
 
         // The bey doesn't follow the pointer while it is dragged
-        if (isDragging && pointer.press.wasReleasedThisFrame)
+        if (!isDragging)
+            return;
+
+        Vector2 drag = grabPosition - pointerPosition;
+        AimDirection = drag.normalized;
+        Charge = Mathf.Clamp01(drag.magnitude / launcher.maxDragDistance);
+
+        if (pointer.press.wasReleasedThisFrame)
         {
-            isDragging = false;
-            Commands.Release(grabPosition - pointerPosition);
+            CancelAim();
+            Commands.Release(drag);
         }
     }
 }

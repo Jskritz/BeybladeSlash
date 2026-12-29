@@ -21,7 +21,8 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 7671f0d9c1fd403fb5fc91113dceeb76, type: 3}
   brokenSpinSpeed: 0.3
   warningShare: 0.25
-  warningColor: {r: 0.8, g: 0, b: 0, a: 0.55}
+  warningColor: {r: 0.8, g: 0, b: 0, a: 0.3}
+  warningStartStrength: 0.4
   pulseRate: 1.2
-  pulseDepth: 0.5
-  fadeTime: 0.4
+  pulseDepth: 0.35
+  fadeTime: 1.5

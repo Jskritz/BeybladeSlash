@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Pulses the edges of the screen while a bey is close to breaking
+// Pulses the edges of the screen while a bey played on this device is close to breaking
 [RequireComponent(typeof(SpriteRenderer))]
 public class LowDurabilityWarning : MonoBehaviour
 {
@@ -18,7 +18,7 @@ public class LowDurabilityWarning : MonoBehaviour
 
     private void LateUpdate()
     {
-        float target = IsAnyBeyInDanger() ? 1f : 0f;
+        float target = TargetStrength();
         strength = Mathf.MoveTowards(strength, target, Time.deltaTime / settings.fadeTime);
 
         vignette.enabled = strength > 0f;
@@ -32,17 +32,24 @@ public class LowDurabilityWarning : MonoBehaviour
         CoverScreen();
     }
 
-    private bool IsAnyBeyInDanger()
+    // Follows the most worn bey played here: nothing above warningShare, then stronger the closer it gets to breaking
+    private float TargetStrength()
     {
         if (match.State.IsOver)
-            return false;
+            return 0f;
 
-        foreach (CharacterStatus bey in match.Beys)
+        float lowest = 1f;
+        for (int i = 0; i < match.Beys.Count; i++)
         {
-            if (bey.DurabilityShare <= settings.warningShare)
-                return true;
+            if (match.IsPlayedHere(i))
+                lowest = Mathf.Min(lowest, match.Beys[i].DurabilityShare);
         }
-        return false;
+
+        if (lowest > settings.warningShare)
+            return 0f;
+
+        float depth = Mathf.InverseLerp(settings.warningShare, 0f, lowest);
+        return Mathf.Lerp(settings.warningStartStrength, 1f, depth);
     }
 
     private void CoverScreen()

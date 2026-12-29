@@ -26,6 +26,7 @@ MonoBehaviour:
   sparkSpread: 30
   scatterShare: 0
   sparkColor: {r: 1, g: 0.95, b: 0.62, a: 1}
+  wallSparkOutset: 0.08
   wallMinImpactSpeed: 2
   wallSparkCount: {x: 3, y: 16}
   wallSparkSpeed: {x: 3, y: 10}

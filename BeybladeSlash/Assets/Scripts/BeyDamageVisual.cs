@@ -1,16 +1,18 @@
 using UnityEngine;
 
-// Shows a bey's wear on the bey itself: cracks, and a spin that slows down
+// Shows a bey's wear on the bey itself: cracks, and a spin that slows down (drawn by BeyView)
 [RequireComponent(typeof(CharacterStatus))]
 public class BeyDamageVisual : MonoBehaviour
 {
     [SerializeField] private DamageVisualSettings settings;
-    [SerializeField] private Animator spin;
 
     [SerializeField, Tooltip("A child of the spinning sprite, so that the cracks turn with it")]
     private SpriteRenderer cracks;
 
     private CharacterStatus status;
+
+    // The bey's spin as a share of an undamaged bey's
+    public float SpinFactor { get; private set; } = 1f;
 
     private void Awake() => status = GetComponent<CharacterStatus>();
 
@@ -29,7 +31,7 @@ public class BeyDamageVisual : MonoBehaviour
     private void Refresh()
     {
         float share = status.DurabilityShare;
-        spin.speed = Mathf.Lerp(settings.brokenSpinSpeed, 1f, share);
+        SpinFactor = Mathf.Lerp(settings.brokenSpinSpeed, 1f, share);
 
         Sprite sprite = null;
         foreach (DamageVisualSettings.CrackStage stage in settings.crackStages)

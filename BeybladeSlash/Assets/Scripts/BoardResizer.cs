@@ -7,7 +7,7 @@ public class BoardResizer : MonoBehaviour
     [SerializeField, Tooltip("Arena size in world units, the same on every device")]
     private Vector2 arenaSize = new Vector2(10f * 16f / 9f, 10f);
 
-    [SerializeField] private Color surroundColor = new Color(0.679f, 0.17f, 0.17f);
+    [SerializeField] private Color surroundColor = new Color(0.078f, 0.071f, 0.157f);
 
     private Camera cam;
 

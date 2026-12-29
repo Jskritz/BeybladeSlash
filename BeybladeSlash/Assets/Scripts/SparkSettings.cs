@@ -32,6 +32,9 @@ public class SparkSettings : ScriptableObject
     public Color sparkColor = new Color(1f, 0.95f, 0.62f, 1f);
 
     [Header("Wall hits (sparks only, sharing the spread and colour above; set the count to 0, 0 to turn off)")]
+    [Tooltip("World units the sparks start out from where the bey touches, toward the wall's visible edge. " +
+             "The wall's collider sits about 0.16 behind that edge.")]
+    [Min(0f)] public float wallSparkOutset = 0.08f;
     [Tooltip("Slower wall hits show nothing")]
     [Min(0f)] public float wallMinImpactSpeed = 2f;
     public Vector2 wallSparkCount = new Vector2(3f, 16f);

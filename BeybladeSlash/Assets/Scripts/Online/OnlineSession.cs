@@ -8,7 +8,7 @@ using Unity.Services.Multiplayer;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Hosts or joins a two player game through a join code, and returns to offline play when it ends.
+// Hosts or joins a two player game through a join code, and ends it when either side is gone.
 // Lives for as long as the game runs, across scene loads.
 public class OnlineSession : MonoBehaviour
 {
@@ -24,29 +24,18 @@ public class OnlineSession : MonoBehaviour
 
     public event Action Changed;
 
-    public Task Host() => Connect("Creating a game...", async () =>
+    public Task Host() => Connect("Creating a game...", "Could not create a game. Check your connection.", async () =>
     {
         var options = new SessionOptions { MaxPlayers = Players }.WithRelayNetwork();
         session = await MultiplayerService.Instance.CreateSessionAsync(options);
     });
 
-    public Task Join(string code) => Connect("Joining...", async () =>
+    public Task Join(string code) => Connect("Joining...", "Could not join. Check the code and your connection.", async () =>
     {
         session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code.Trim().ToUpperInvariant());
     });
 
-    public async Task Leave(string reason = "")
-    {
-        if (IsBusy || !IsOnline)
-            return;
-
-        SetState(true, "Leaving...");
-        await Close();
-        SetState(false, reason);
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-    }
-
-    private async Task Connect(string status, Func<Task> open)
+    private async Task Connect(string status, string failure, Func<Task> open)
     {
         if (IsBusy || IsOnline)
             return;
@@ -63,7 +52,7 @@ public class OnlineSession : MonoBehaviour
         {
             Debug.LogException(error);
             await Close();
-            SetState(false, "Could not connect. " + error.Message);
+            SetState(false, failure);
         }
     }
 
@@ -100,9 +89,17 @@ public class OnlineSession : MonoBehaviour
         network.OnClientDisconnectCallback += OnDisconnected;
     }
 
+    // Ends the game and loads a fresh scene to wait in
     private async void OnDisconnected(ulong clientId)
     {
-        await Leave(network != null && network.IsServer ? "The other player left." : "Lost the connection to the host.");
+        if (IsBusy || !IsOnline)
+            return;
+
+        string reason = network.IsServer ? "The other player left." : "Lost the connection to the host.";
+        SetState(true, reason);
+        await Close();
+        SetState(false, reason);
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     private async Task Close()

@@ -8,7 +8,10 @@ public class BeyLauncher : MonoBehaviour, IBeyCommands
     public float maxLaunchForce = 10f;
     public float maxDragDistance = 1f; // Drag distance that gives full force
 
-    // A bey can only be grabbed below this speed, and a launched bey stops dead once under it
+    [Tooltip("A bey can be grabbed while it moves slower than this, and grabbing stops it")]
+    public float grabSpeedThreshold = 3f;
+
+    [Tooltip("A launched bey stops dead once it is slower than this")]
     public float stopVelocityThreshold = 0.1f;
 
     // A hit cancels a hold. A release this soon after the player saw the hit still counts.
@@ -26,10 +29,13 @@ public class BeyLauncher : MonoBehaviour, IBeyCommands
     // Raised when another bey hits this one while it is held
     public event System.Action HeldBeyHit;
 
-    // The impact pause reads as zero speed, but the bey carries on once it ends
-    private bool IsSlow => rb.simulated && rb.linearVelocity.magnitude < stopVelocityThreshold;
+    // Raised with the direction and share of full force as a launch takes effect
+    public event System.Action<Vector2, float> Launched;
 
-    public bool CanGrab => enabled && IsSlow;
+    public bool CanGrab => enabled && IsSlowerThan(grabSpeedThreshold);
+
+    // The impact pause reads as zero speed, but the bey carries on once it ends
+    private bool IsSlowerThan(float speed) => rb.simulated && rb.linearVelocity.magnitude < speed;
 
     public bool IsHoldBroken => hitTime.HasValue && !StillCounts(hitTime.Value, Time.timeAsDouble);
 
@@ -87,7 +93,7 @@ public class BeyLauncher : MonoBehaviour, IBeyCommands
     private void Update()
     {
         // Only zero the velocity, do not set kinematic, so it can still interact and bounce
-        if (launched && !held && IsSlow)
+        if (launched && !held && IsSlowerThan(stopVelocityThreshold))
         {
             Stop();
             launched = false;
@@ -103,6 +109,7 @@ public class BeyLauncher : MonoBehaviour, IBeyCommands
             return;
 
         rb.AddForce(pendingImpulse, ForceMode2D.Impulse);
+        Launched?.Invoke(pendingImpulse.normalized, pendingImpulse.magnitude / maxLaunchForce);
         pendingImpulse = Vector2.zero;
         launched = true;
     }

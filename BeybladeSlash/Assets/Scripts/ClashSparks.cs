@@ -58,7 +58,8 @@ public class ClashSparks : MonoBehaviour
 
         // The bey's whole speed sets the strength, so a fast shallow hit still looks fast
         float strength = Mathf.Clamp01(speed / settings.fullStrengthSpeed);
-        Vector3 position = new Vector3(point.x, point.y, transform.position.z);
+        Vector2 start = point + normal * settings.wallSparkOutset;
+        Vector3 position = new Vector3(start.x, start.y, transform.position.z);
 
         // Turning this way from the wall line, or the opposite way from its other end, leads off the wall
         Vector2 wallLine = Vector2.Perpendicular(-normal);
