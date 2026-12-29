@@ -318,6 +318,7 @@ GameObject:
   - component: {fileID: 2271522825529726225}
   - component: {fileID: 3784430399327591728}
   - component: {fileID: 8300791865441727390}
+  - component: {fileID: 3505305085925935004}
   - component: {fileID: 6049657196430901894}
   - component: {fileID: 9064329810777526436}
   - component: {fileID: 353928627263073348}
@@ -471,7 +472,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e608b8394c5d1e49a5372f64ac4b561, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DraggableLauncher
-  isDragging: 0
+--- !u!114 &3505305085925935004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1344561255074358028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1dc999068ccf928419e17340918cfddb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BeyLauncher
   maxLaunchForce: 25
   maxDragDistance: 2.5
   grabSpeedThreshold: 3
