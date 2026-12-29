@@ -45,6 +45,16 @@ public class MatchEndScreen : MonoBehaviour
     private void FollowWinner()
     {
         if (winner != null)
-            winnerLabel.position = Camera.main.WorldToScreenPoint(winner.position + Vector3.up * winnerLabelHeight);
+            winnerLabel.position = KeepOnScreen(
+                Camera.main.WorldToScreenPoint(winner.position + Vector3.up * winnerLabelHeight));
+    }
+
+    // The nearest position at which the whole label is visible. Its pivot is its middle.
+    private Vector2 KeepOnScreen(Vector2 position)
+    {
+        Vector2 half = Vector2.Scale(winnerLabel.rect.size, winnerLabel.lossyScale) * 0.5f;
+        return new Vector2(
+            Mathf.Clamp(position.x, half.x, Screen.width - half.x),
+            Mathf.Clamp(position.y, half.y, Screen.height - half.y));
     }
 }
