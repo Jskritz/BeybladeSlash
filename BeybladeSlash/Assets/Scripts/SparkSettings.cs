@@ -30,4 +30,16 @@ public class SparkSettings : ScriptableObject
     [Range(0f, 1f)] public float scatterShare = 0.25f;
     [Tooltip("Starting colour. Sparks turn orange as they fade.")]
     public Color sparkColor = new Color(1f, 0.95f, 0.62f, 1f);
+
+    [Header("Wall hits (sparks only, sharing the spread and colour above; set the count to 0, 0 to turn off)")]
+    [Tooltip("Slower wall hits show nothing")]
+    [Min(0f)] public float wallMinImpactSpeed = 2f;
+    public Vector2 wallSparkCount = new Vector2(3f, 16f);
+    public Vector2 wallSparkSpeed = new Vector2(3f, 10f);
+    [Tooltip("Shortest and longest time a wall spark lasts, in seconds")]
+    public Vector2 wallSparkLifetime = new Vector2(0.1f, 0.25f);
+    [Min(0f)] public float wallSparkWidth = 0.08f;
+    [Tooltip("A bey at least this fast throws extra sparks. A full power launch starts at about 23.")]
+    [Min(0f)] public float wallFastSpeed = 17f;
+    [Min(0)] public int wallFastExtraSparks = 6;
 }
