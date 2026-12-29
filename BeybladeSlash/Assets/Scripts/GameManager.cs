@@ -21,6 +21,25 @@ public class GameManager : MonoBehaviour
 
     public event Action<MatchState> MatchEnded;
 
+    // Another device runs the match, and this one only shows the state it is given
+    public bool IsRemote { get; set; }
+
+    // Holds the clock and the result while the players get ready
+    public bool IsPaused { get; set; }
+
+    // Takes over from the local rematch when set
+    public Action RematchOverride { get; set; }
+
+    public void ApplyState(MatchState next)
+    {
+        bool wasOver = state.IsOver;
+        state = next;
+        UpdateTimerText();
+
+        if (state.IsOver && !wasOver)
+            EndMatch();
+    }
+
     private void Start()
     {
         durabilities = new float[beys.Length];
@@ -29,14 +48,14 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        if (!state.IsOver)
+        if (!IsRemote && !IsPaused && !state.IsOver)
             state.elapsed += Time.deltaTime;
     }
 
     // Checked after all of a frame's hits, so that both beys breaking at once is seen as one event
     private void LateUpdate()
     {
-        if (state.IsOver)
+        if (IsRemote || IsPaused || state.IsOver)
             return;
 
         for (int i = 0; i < beys.Length; i++)
@@ -58,6 +77,9 @@ public class GameManager : MonoBehaviour
 
             if (bey.TryGetComponent(out DraggableLauncher launcher))
                 launcher.enabled = false;
+
+            if (bey.TryGetComponent(out BeyLauncher body))
+                body.enabled = false;
         }
 
         MatchEnded?.Invoke(state);
@@ -65,7 +87,10 @@ public class GameManager : MonoBehaviour
 
     public void RequestRematch()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        if (RematchOverride != null)
+            RematchOverride();
+        else
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     private void UpdateTimerText()

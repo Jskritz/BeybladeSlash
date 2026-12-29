@@ -1,50 +1,52 @@
 using UnityEngine;
 
-
+// Gives every screen the same arena: the board is scaled to a fixed size and the camera shows
+// all of it, with the border colour filling whatever the screen has to spare.
 public class BoardResizer : MonoBehaviour
 {
-    void Start()
+    [SerializeField, Tooltip("Arena size in world units, the same on every device")]
+    private Vector2 arenaSize = new Vector2(10f * 16f / 9f, 10f);
+
+    [SerializeField] private Color surroundColor = new Color(0.679f, 0.17f, 0.17f);
+
+    private Camera cam;
+
+    private void Start()
     {
-        FitObjectToScreen();
+        cam = Camera.main;
+        cam.backgroundColor = surroundColor;
+        FitBoardToArena();
+        FitCameraToArena();
     }
 
-    void FitObjectToScreen()
+    // The window can change shape while playing
+    private void LateUpdate() => FitCameraToArena();
+
+    private void FitCameraToArena()
     {
-        // Get the bounds of the entire object, including all children
-        Bounds bounds = GetObjectBounds(gameObject);
+        cam.orthographicSize = Mathf.Max(arenaSize.y, arenaSize.x / cam.aspect) * 0.5f;
+    }
 
-        Camera cam = Camera.main;
-        float screenHeight = cam.orthographicSize * 2f;
-        float screenWidth = screenHeight * cam.aspect;
-
-        // Calculate scale factors for width and height
-        float scaleX = screenWidth / bounds.size.x;
-        float scaleY = screenHeight / bounds.size.y;
-
-        // Use the smaller scale to ensure the whole object fits, or use both to stretch
-        // Here, we use both to make the object exactly the screen size
+    private void FitBoardToArena()
+    {
+        Bounds bounds = GetBoardBounds();
         transform.localScale = new Vector3(
-            transform.localScale.x * scaleX,
-            transform.localScale.y * scaleY,
-            transform.localScale.z
-        );
+            transform.localScale.x * arenaSize.x / bounds.size.x,
+            transform.localScale.y * arenaSize.y / bounds.size.y,
+            transform.localScale.z);
 
-        // Optionally, center the object
-        Vector3 offset = transform.position - bounds.center;
-        transform.position += offset;
+        transform.position += transform.position - bounds.center;
     }
 
-    Bounds GetObjectBounds(GameObject obj)
+    private Bounds GetBoardBounds()
     {
-        Renderer[] renderers = obj.GetComponentsInChildren<Renderer>();
+        Renderer[] renderers = GetComponentsInChildren<Renderer>();
         if (renderers.Length == 0)
-            return new Bounds(obj.transform.position, Vector3.zero);
+            return new Bounds(transform.position, arenaSize);
 
         Bounds bounds = renderers[0].bounds;
-        foreach (Renderer r in renderers)
-        {
-            bounds.Encapsulate(r.bounds);
-        }
+        foreach (Renderer part in renderers)
+            bounds.Encapsulate(part.bounds);
         return bounds;
     }
 }
