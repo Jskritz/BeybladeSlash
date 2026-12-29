@@ -18,6 +18,7 @@ public class NetworkMatch : NetworkBehaviour
 
     private readonly SnapshotPlayback playback = new SnapshotPlayback();
     private BeySnapshot[] shown; // guest only: the beys as they are drawn
+    private HostCommands hostCommands; // guest only
     private bool isMatch;        // host only: this scene was loaded for both players
     private bool isLive;         // both players are in this scene
 
@@ -47,6 +48,7 @@ public class NetworkMatch : NetworkBehaviour
         ExplosionBounce.Clashed -= SendClash;
         ExplosionBounce.WallHit -= SendWallHit;
         match.MatchEnded -= SendMatchEnd;
+        Launcher(GuestSlot).HeldBeyHit -= SendHeldBeyHit;
     }
 
     // Lets this device drag only the given bey, or none for -1
@@ -94,6 +96,7 @@ public class NetworkMatch : NetworkBehaviour
             ExplosionBounce.Clashed += SendClash;
             ExplosionBounce.WallHit += SendWallHit;
             match.MatchEnded += SendMatchEnd;
+            Launcher(GuestSlot).HeldBeyHit += SendHeldBeyHit;
             BeginRpc();
         }
     }
@@ -121,10 +124,10 @@ public class NetworkMatch : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
-    private void ReleaseRpc(Vector2 drag)
+    private void ReleaseRpc(Vector2 drag, double seenAt)
     {
         if (isLive && float.IsFinite(drag.x) && float.IsFinite(drag.y))
-            Launcher(GuestSlot).Release(drag);
+            Launcher(GuestSlot).Release(drag, seenAt);
     }
 
     private void FixedUpdate()
@@ -164,6 +167,8 @@ public class NetworkMatch : NetworkBehaviour
         }
     }
 
+    private void SendHeldBeyHit() => HeldBeyHitRpc(EventTime);
+
     private void SendClash(Vector2 point, Vector2 normal, float impactSpeed) =>
         ClashRpc(EventTime, point, normal, impactSpeed);
 
@@ -190,7 +195,8 @@ public class NetworkMatch : NetworkBehaviour
             Launcher(i).enabled = false;
         }
 
-        match.Beys[GuestSlot].GetComponent<DraggableLauncher>().Commands = new HostCommands(this);
+        hostCommands = new HostCommands(this);
+        match.Beys[GuestSlot].GetComponent<DraggableLauncher>().Commands = hostCommands;
     }
 
     [Rpc(SendTo.NotServer)]
@@ -202,6 +208,10 @@ public class NetworkMatch : NetworkBehaviour
 
     [Rpc(SendTo.NotServer)]
     private void GrabRefusedRpc() => match.Beys[GuestSlot].GetComponent<DraggableLauncher>().CancelAim();
+
+    // Takes effect when the guest sees the hit
+    [Rpc(SendTo.NotServer)]
+    private void HeldBeyHitRpc(double time) => playback.Schedule(time, () => hostCommands.NoteHit(time));
 
     [Rpc(SendTo.NotServer, Delivery = RpcDelivery.Unreliable)]
     private void SnapshotRpc(MatchSnapshot snapshot) => playback.Add(snapshot);
@@ -247,13 +257,24 @@ public class NetworkMatch : NetworkBehaviour
     private class HostCommands : IBeyCommands
     {
         private readonly NetworkMatch network;
+        private double? hitTime;
 
         public HostCommands(NetworkMatch network) => this.network = network;
 
         public bool CanGrab => network.shown != null && network.shown[GuestSlot].canGrab;
 
-        public void Grab() => network.GrabRpc();
+        public bool IsHoldBroken => hitTime.HasValue &&
+            !network.Launcher(GuestSlot).StillCounts(hitTime.Value, network.playback.Clock);
 
-        public void Release(Vector2 drag) => network.ReleaseRpc(drag);
+        public void NoteHit(double time) => hitTime = time;
+
+        public void Grab()
+        {
+            hitTime = null;
+            network.GrabRpc();
+        }
+
+        // The host judges the release by what was on this screen when it was made
+        public void Release(Vector2 drag) => network.ReleaseRpc(drag, network.playback.Clock);
     }
 }
