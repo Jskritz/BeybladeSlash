@@ -4,9 +4,11 @@ Two players, one of them hosting. Netcode for GameObjects, connected through Uni
 
 ## Playing
 
-- Offline, both beys are yours, as before.
-- **Host** shows a join code. Keep practising while you wait; the match starts fresh when the other player joins.
-- The other player types the code and presses **Join**.
+- The game opens on the start menu. Nothing runs behind it: no clock, no grabbing.
+- **Host** shows a join code and waits. The other player types it and presses **Join**, and the match starts for both.
+- **Play alone** skips the menu and gives you both beys, for playtesting.
+- There is no way back to the menu except by closing the game. If the other player leaves or the connection drops,
+  you return to it with a message. A game that crashed rather than closed takes about 30 s to be noticed.
 - To test with two copies on one computer, give one of them a profile: `BeybladeSlash.exe -profile second`.
 
 ## Who does what
@@ -26,5 +28,6 @@ Two players, one of them hosting. Netcode for GameObjects, connected through Uni
   events, stamped with host time so that the joining player sees them when the beys reach that spot.
 - Nothing about the aim's direction or strength is sent until release.
 
-Code is in `Assets/Scripts/Online`. The scene has one extra object, `NetworkMatch`. The corner panel is
-`Assets/Resources/OnlineMenu.prefab`, added at start-up.
+Code is in `Assets/Scripts/Online`. The scene has one extra object, `NetworkMatch`. The start menu is
+`Assets/Resources/StartMenu.prefab`, added at start-up. A loaded match waits until `GameManager.Begin` says
+which beys are played on this device.

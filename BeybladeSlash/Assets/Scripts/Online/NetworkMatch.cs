@@ -1,4 +1,3 @@
-using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -6,6 +5,7 @@ using UnityEngine.SceneManagement;
 // Joins the scene's match to the other player. The host runs the physics, damage and match rules.
 // The other device sends grab and release commands and shows what the host sends back.
 // Without a connection this does nothing, and both beys are played on this device.
+// The match begins once both players are in the scene.
 public class NetworkMatch : NetworkBehaviour
 {
     private const int HostSlot = 0;
@@ -13,28 +13,18 @@ public class NetworkMatch : NetworkBehaviour
 
     [SerializeField] private GameManager match;
 
-    // Set by the host just before it reloads the scene for both players
-    private static bool startingMatch;
-
     private readonly SnapshotPlayback playback = new SnapshotPlayback();
     private BeySnapshot[] shown; // guest only: the beys as they are drawn
     private HostCommands hostCommands; // guest only
-    private bool isMatch;        // host only: this scene was loaded for both players
     private bool isLive;         // both players are in this scene
     private System.Action unsubscribeViews; // host only
 
+    // The match is still waiting to begin when this is called
     public override void OnNetworkSpawn()
     {
         if (IsServer)
         {
-            isMatch = startingMatch;
-            startingMatch = false;
             match.RematchOverride = Rematch;
-            if (isMatch)
-            {
-                match.IsPaused = true;
-                ControlBey(-1);
-            }
         }
         else
         {
@@ -56,70 +46,36 @@ public class NetworkMatch : NetworkBehaviour
             Launcher(GuestSlot).HeldBeyHit -= SendHeldBeyHit;
     }
 
-    // Lets this device drag only the given bey, or none for -1
-    private void ControlBey(int slot)
-    {
-        for (int i = 0; i < match.Beys.Count; i++)
-            match.Beys[i].GetComponent<DraggableLauncher>().enabled = i == slot;
-    }
-
     private BeyLauncher Launcher(int slot) => match.Beys[slot].GetComponent<BeyLauncher>();
 
     private BeyViewDriver View(int slot) => match.Beys[slot].GetComponent<BeyViewDriver>();
 
     // ----- Host -----
 
-    // Scenes must be loaded through the network while hosting, or this object stops being shared
-    private void ReloadScene() =>
-        NetworkManager.SceneManager.LoadScene(SceneManager.GetActiveScene().name, LoadSceneMode.Single);
-
-    private void StartMatchForBoth()
-    {
-        startingMatch = true;
-        ReloadScene();
-    }
-
-    private IEnumerator StartMatchNextFrame()
-    {
-        // Lets the joining player's connection finish before the scene changes under it
-        yield return null;
-        StartMatchForBoth();
-    }
-
     [Rpc(SendTo.Server)]
     private void ReadyRpc()
     {
-        if (!isMatch)
-        {
-            StartCoroutine(StartMatchNextFrame());
-        }
-        else if (!isLive)
-        {
-            isLive = true;
-            match.IsPaused = false;
-            ControlBey(HostSlot);
+        if (isLive)
+            return;
 
-            CharacterStatus.DurabilityLost += SendDamage;
-            ExplosionBounce.Clashed += SendClash;
-            ExplosionBounce.WallHit += SendWallHit;
-            match.MatchEnded += SendMatchEnd;
-            for (int i = 0; i < match.Beys.Count; i++)
-                SendViewEvents(i);
-            Launcher(GuestSlot).HeldBeyHit += SendHeldBeyHit;
-            BeginRpc();
-        }
+        isLive = true;
+        match.Begin(HostSlot);
+
+        CharacterStatus.DurabilityLost += SendDamage;
+        ExplosionBounce.Clashed += SendClash;
+        ExplosionBounce.WallHit += SendWallHit;
+        match.MatchEnded += SendMatchEnd;
+        for (int i = 0; i < match.Beys.Count; i++)
+            SendViewEvents(i);
+        Launcher(GuestSlot).HeldBeyHit += SendHeldBeyHit;
+        BeginRpc();
     }
 
     private void Rematch()
     {
-        if (!match.State.IsOver)
-            return;
-
-        // A host still waiting for the other player only restarts its own practice
-        if (isMatch)
-            StartMatchForBoth();
-        else
-            ReloadScene();
+        // Loaded through the network, so that this object is shared again in the new scene
+        if (match.State.IsOver)
+            NetworkManager.SceneManager.LoadScene(SceneManager.GetActiveScene().name, LoadSceneMode.Single);
     }
 
     [Rpc(SendTo.Server)]
@@ -211,7 +167,6 @@ public class NetworkMatch : NetworkBehaviour
     {
         match.IsRemote = true;
         match.RematchOverride = () => RematchRpc();
-        ControlBey(-1);
 
         // Kinematic beys don't collide, but can still be pointed at
         for (int i = 0; i < match.Beys.Count; i++)
@@ -230,7 +185,7 @@ public class NetworkMatch : NetworkBehaviour
     private void BeginRpc()
     {
         isLive = true;
-        ControlBey(GuestSlot);
+        match.Begin(GuestSlot);
     }
 
     [Rpc(SendTo.NotServer)]
