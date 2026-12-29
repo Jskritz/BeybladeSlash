@@ -4,12 +4,16 @@ using UnityEngine;
 
 // Unity solves the bounce itself (see the BeybladeBounce physics material). This adds the
 // clash on top: a short pause on impact, after which both beys carry on with their bounce.
+// Wall hits are only reported, so that effects can react. They have no pause or extra push.
 public class ExplosionBounce : MonoBehaviour
 {
     [SerializeField] private ClashSettings settings;
 
     // Raised once per clash with the contact point, contact normal and impact speed, e.g. to spawn sparks
     public static event Action<Vector2, Vector2, float> Clashed;
+
+    // Raised on every wall hit with the contact point, the normal pointing off the wall and the impact speed
+    public static event Action<Vector2, Vector2, float> WallHit;
 
     private float lastExplosionTime = -999f;
     private Rigidbody2D rb;
@@ -28,9 +32,29 @@ public class ExplosionBounce : MonoBehaviour
         velocityBeforeStep = rb.linearVelocity;
     }
 
+    // Anything a bey collides with that isn't another bey is a wall
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (settings == null || !collision.gameObject.CompareTag("Player"))
+        if (collision.gameObject.CompareTag("Player"))
+            Clash(collision);
+        else
+            ReportWallHit(collision);
+    }
+
+    private void ReportWallHit(Collision2D collision)
+    {
+        ContactPoint2D contact = collision.GetContact(0);
+
+        Vector2 normal = contact.normal;
+        if (Vector2.Dot(normal, rb.position - contact.point) < 0f)
+            normal = -normal;
+
+        WallHit?.Invoke(contact.point, normal, -Vector2.Dot(velocityBeforeStep, normal));
+    }
+
+    private void Clash(Collision2D collision)
+    {
+        if (settings == null)
             return;
 
         var other = collision.gameObject.GetComponent<ExplosionBounce>();

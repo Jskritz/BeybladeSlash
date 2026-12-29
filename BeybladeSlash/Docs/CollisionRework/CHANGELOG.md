@@ -121,7 +121,8 @@ Undo point: tag `before-clash-sparks`. To remove the sparks, `git revert` the co
 - `Assets/Settings/SparkSettings.asset`: size, count, speed, lifetime and colour. Changes apply to the next clash,
   also in Play mode. Spark streak length is on the `Sparks` renderer in the prefab (Length Scale 3.2, Speed Scale 0.065).
 - `ExplosionBounce.Clashed` now passes contact point, contact normal and impact speed.
-- Hits below `ClashSettings.minImpactSpeed` and hits during the clash cooldown show no effect. Walls show no effect.
+- Hits below `ClashSettings.minImpactSpeed` and hits during the clash cooldown show no effect.
+- Wall hits show a smaller spray of sparks with no flash or pause (`Wall hits` in `SparkSettings`).
 - Checked: staged clashes at impact speeds 37, 10 and 2 in Play mode; no console errors.
   `results/step-clash-sparks.txt` has the same speeds and damage as `step-clash-boost.txt`.
   The pause lasts 5 physics steps instead of 4 because of the 0.085 setting.
