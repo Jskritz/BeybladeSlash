@@ -24,6 +24,12 @@ public class DraggableLauncher : MonoBehaviour
             Debug.LogWarning("DraggableLauncher requires a Rigidbody2D component.");
     }
 
+    // Disabling the launcher drops any aim in progress
+    void OnDisable()
+    {
+        isDragging = false;
+    }
+
     void Update()
     {
         // Only zero the velocity, do not set kinematic, so it can still interact and bounce
