@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 353928627263073348}
   - component: {fileID: 7161738634657119593}
   - component: {fileID: 7100000000000000004}
+  - component: {fileID: 3505305085925935004}
   m_Layer: 0
   m_Name: Character
   m_TagString: Player
@@ -165,10 +166,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e608b8394c5d1e49a5372f64ac4b561, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DraggableLauncher
-  isDragging: 0
-  maxLaunchForce: 25
-  maxDragDistance: 2.5
-  stopVelocityThreshold: 0.3
 --- !u!114 &9064329810777526436
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -212,6 +209,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TriggerContact
   settings: {fileID: 11400000, guid: a6b3c947f962ffa4abda176a00f12328, type: 2}
   triggerCooldown: 0.3
+--- !u!114 &3505305085925935004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1344561255074358028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1dc999068ccf928419e17340918cfddb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BeyLauncher
+  maxLaunchForce: 25
+  maxDragDistance: 2.5
+  stopVelocityThreshold: 0.3
 --- !u!1 &6087558421393248346
 GameObject:
   m_ObjectHideFlags: 0

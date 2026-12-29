@@ -16,6 +16,13 @@ public class ExplosionBounce : MonoBehaviour
     // into the wall and the bey's whole speed
     public static event Action<Vector2, Vector2, float, float> WallHit;
 
+    // Shows a hit that was resolved on the device that runs the match
+    public static void RaiseClashed(Vector2 point, Vector2 normal, float impactSpeed) =>
+        Clashed?.Invoke(point, normal, impactSpeed);
+
+    public static void RaiseWallHit(Vector2 point, Vector2 normal, float impactSpeed, float speed) =>
+        WallHit?.Invoke(point, normal, impactSpeed, speed);
+
     private float lastExplosionTime = -999f;
     private Rigidbody2D rb;
     private Vector2 velocityBeforeStep;
