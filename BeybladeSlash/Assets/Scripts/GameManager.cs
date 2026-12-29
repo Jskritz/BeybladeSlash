@@ -33,11 +33,17 @@ public class GameManager : MonoBehaviour
     // Takes over from the local rematch when set
     public Action RematchOverride { get; set; }
 
+    // Whether this device's player controls the bey in that slot
+    public bool IsPlayedHere(int slot) => playedHere != null && playedHere(slot);
+
+    private Predicate<int> playedHere;
+
     private void Awake() => Hold();
 
     public void Hold()
     {
         isRunning = false;
+        playedHere = null;
         AcceptInput(slot => false);
     }
 
@@ -50,6 +56,7 @@ public class GameManager : MonoBehaviour
     private void Begin(Predicate<int> isPlayedHere)
     {
         isRunning = true;
+        playedHere = isPlayedHere;
         AcceptInput(isPlayedHere);
         Began?.Invoke();
     }
