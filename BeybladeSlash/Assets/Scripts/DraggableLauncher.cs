@@ -20,7 +20,10 @@ public class DraggableLauncher : MonoBehaviour
     // Raised with the launch direction and charge
     public event System.Action<Vector2, float> Launched;
 
-    // A bey can only be grabbed below this speed, and a launched bey stops dead once under it
+    [Tooltip("A bey can be grabbed while it moves slower than this, and grabbing stops it")]
+    public float grabSpeedThreshold = 3f;
+
+    [Tooltip("A launched bey stops dead once it is slower than this")]
     public float stopVelocityThreshold = 0.1f;
 
     void Awake()
@@ -42,16 +45,16 @@ public class DraggableLauncher : MonoBehaviour
     {
         // Only zero the velocity, do not set kinematic, so it can still interact and bounce
         // The impact pause reads as zero speed, but the bey carries on once it ends
-        bool isSlow = rb.simulated && rb.linearVelocity.magnitude < stopVelocityThreshold;
+        float speed = rb.linearVelocity.magnitude;
 
-        if (launched && isSlow && !isDragging)
+        if (launched && rb.simulated && speed < stopVelocityThreshold && !isDragging)
         {
             rb.linearVelocity = Vector2.zero;
             rb.angularVelocity = 0f;
             launched = false;
         }
 
-        if (isSlow && Mouse.current.leftButton.wasPressedThisFrame)
+        if (rb.simulated && speed < grabSpeedThreshold && Mouse.current.leftButton.wasPressedThisFrame)
         {
             Vector3 pointerWorldPos = cam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
             pointerWorldPos.z = 0;

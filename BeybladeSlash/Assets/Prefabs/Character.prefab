@@ -474,6 +474,7 @@ MonoBehaviour:
   isDragging: 0
   maxLaunchForce: 25
   maxDragDistance: 2.5
+  grabSpeedThreshold: 3
   stopVelocityThreshold: 0.3
 --- !u!114 &9064329810777526436
 MonoBehaviour:
