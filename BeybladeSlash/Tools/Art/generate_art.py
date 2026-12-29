@@ -209,35 +209,88 @@ def ember():
 
 
 def cracks():
-    """Three stages of wear. Each stage keeps the last one's cracks and adds more."""
-    rng = random.Random(11)
-    paths = []
+    """Three stages of wear: a fracture that opens at the centre and spreads to the rim.
 
-    def crack(angle, radius, length, width):
-        points, r, a = [], radius, angle
-        for _ in range(length):
-            points.append(polar(r, a))
-            r -= rng.uniform(0.04, 0.11)
-            a += rng.uniform(-0.28, 0.28)
-            if r < 0.12:
-                break
-        return points, width
+    Every stage is the same fracture seen further along. Soft scorching sits under dark fissures
+    with a hot core, so it reads against both the red and the blue bey.
+    """
+    rng = random.Random(5)
 
-    stages = [(2, 4, 7), (3, 6, 8), (4, 9, 10)]
-    for stage, (count, length, width) in enumerate(stages):
-        first = rng.uniform(0, 6)
-        for i in range(count):
-            paths.append(crack(first + i * 2 * math.pi / count, 0.9, length, width))
-        img = canvas(BEY)
-        d = ImageDraw.Draw(img)
-        for points, w in paths:
-            for i in range(len(points) - 1):
-                taper = 1 - i / len(points)
-                d.line([points[i], points[i + 1]], fill=(255, 236, 190, 235), width=int((w * taper + 5) * SS))
-                d.line([points[i], points[i + 1]], fill=INK, width=int((w * taper + 1) * SS))
-        if stage == 2:   # a chunk broken off the rim
-            poly(d, [polar(1.0, 1.0), polar(0.70, 1.13), polar(0.78, 1.25), polar(1.0, 1.34)], (38, 32, 54, 255), 6)
-        save(shrink(img), ASSETS / "Effects" / "LowDurability" / f"Cracks{stage + 1}.png")
+    def fissure(radius, angle, reach):
+        """A jagged walk outward, as (radius, angle) points."""
+        points = [(radius, angle)]
+        heading = angle
+        while radius < reach:
+            radius = min(reach, radius + rng.uniform(0.07, 0.13))
+            angle = heading + rng.uniform(-0.3, 0.3) * (0.3 / max(radius, 0.3))
+            points.append((radius, angle))
+        return points
+
+    # Uneven spacing, so it looks broken rather than drawn with a compass
+    mains = [fissure(0.0, a, 0.9) for a in (0.35, 1.75, 2.7, 4.15, 5.3)]
+    forks = []
+    for i, path in enumerate(mains):
+        for k in (3,) if i % 2 else (4,):
+            radius, angle = path[min(k, len(path) - 2)]
+            turn = 0.55 if (i + k) % 2 else -0.55
+            forks.append([(radius, angle)] + fissure(radius + 0.06, angle + turn, radius + 0.24)[0:])
+
+    y, x = np.mgrid[0:BEY, 0:BEY]
+    off_centre = np.hypot(x - BEY / 2, y - BEY / 2) / (BEY / 2)
+    speckle = Image.fromarray((np.random.default_rng(3).random((64, 64)) * 255).astype(np.uint8), "L")
+    speckle = np.asarray(speckle.resize((BEY, BEY), Image.BICUBIC), np.float32) / 255
+
+    # reach, width in pixels, scorch radius
+    for stage, (reach, width, scorch) in enumerate([(0.42, 24, 0.40), (0.66, 30, 0.62), (0.90, 38, 0.86)]):
+        lines = [[p for p in path if p[0] <= reach] for path in mains]
+        if stage > 0:
+            lines += [[p for p in path if p[0] <= reach] for path in forks]
+
+        # Fuzzy burn that spreads with the fracture
+        burn = np.clip((scorch - off_centre) / 0.3, 0, 1) * (0.25 + 0.75 * speckle) * (0.45 + 0.12 * stage)
+        soot = np.zeros((BEY, BEY, 4), np.uint8)
+        soot[..., :3] = (18, 8, 20)
+        soot[..., 3] = (np.clip(burn, 0, 1) * 255).astype(np.uint8)
+        img = Image.fromarray(soot, "RGBA")
+
+        def stroke(extra, share, colour):
+            layer = canvas(BEY)
+            d = ImageDraw.Draw(layer)
+            for path in lines:
+                for i in range(len(path) - 1):
+                    taper = max(0.08, 1 - path[i][0] / (reach * 1.02))
+                    w = int((width * share * taper + extra * (0.35 + 0.65 * taper)) * SS)
+                    a, b = polar(*path[i]), polar(*path[i + 1])
+                    d.line([a, b], fill=colour, width=w)
+                    d.ellipse([b[0] - w / 2, b[1] - w / 2, b[0] + w / 2, b[1] + w / 2], fill=colour)
+            return shrink(layer)
+
+        glow = stroke(18, 1.0, (255, 120, 30, 235)).filter(ImageFilter.GaussianBlur(15))
+        img.alpha_composite(glow)
+        img.alpha_composite(stroke(9, 1.0, INK))
+        img.alpha_composite(stroke(0, 0.52, (255, 170, 45, 255)))
+        img.alpha_composite(stroke(0, 0.22, (255, 250, 214, 255)))
+
+        # The shattered heart of it
+        heart = canvas(BEY)
+        d = ImageDraw.Draw(heart)
+        size = 0.09 + 0.045 * stage
+        shape = [(1.0, 0.2), (0.5, 1.1), (1.25, 1.9), (0.55, 2.8), (1.0, 3.6), (0.6, 4.4), (1.3, 5.2), (0.5, 5.9)]
+        poly(d, [polar(size * r, a) for r, a in shape], (255, 190, 70, 255), 9)
+        d.polygon([polar(size * r * 0.5, a) for r, a in shape], fill=(255, 251, 224, 255))
+        img.alpha_composite(shrink(heart))
+
+        save(img, ASSETS / "Effects" / "LowDurability" / f"Cracks{stage + 1}.png")
+
+
+def vignette():
+    """Screen edge warning: nothing in the middle, easing in toward the edges."""
+    y, x = np.mgrid[0:256, 0:256]
+    dx, dy = x / 127.5 - 1, y / 127.5 - 1
+    edge = np.clip(((dx ** 4 + dy ** 4) ** 0.25 - 0.55) / 0.55, 0, 1)
+    out = np.full((256, 256, 4), 255, np.uint8)
+    out[..., 3] = (edge ** 1.6 * 255).astype(np.uint8)
+    save(Image.fromarray(out, "RGBA"), ASSETS / "Effects" / "LowDurability" / "Vignette.png")
 
 
 def arrow():
@@ -321,6 +374,7 @@ def main():
     save(shadow(), ART / "Beys" / "Shadow.png")
     save(ember(), ART / "Beys" / "Ember.png")
     cracks()
+    vignette()
     save(arrow(), ART / "Arena" / "Arrow.png")
     save(arena_floor(), ART / "Arena" / "Floor.png")
     save(wall(False), ART / "Arena" / "WallHorizontal.png")

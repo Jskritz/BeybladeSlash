@@ -18,7 +18,7 @@ public class LowDurabilityWarning : MonoBehaviour
 
     private void LateUpdate()
     {
-        float target = IsAnyBeyInDanger() ? 1f : 0f;
+        float target = TargetStrength();
         strength = Mathf.MoveTowards(strength, target, Time.deltaTime / settings.fadeTime);
 
         vignette.enabled = strength > 0f;
@@ -32,17 +32,21 @@ public class LowDurabilityWarning : MonoBehaviour
         CoverScreen();
     }
 
-    private bool IsAnyBeyInDanger()
+    // Follows the most worn bey: nothing above warningShare, then stronger the closer it gets to breaking
+    private float TargetStrength()
     {
         if (match.State.IsOver)
-            return false;
+            return 0f;
 
+        float lowest = 1f;
         foreach (CharacterStatus bey in match.Beys)
-        {
-            if (bey.DurabilityShare <= settings.warningShare)
-                return true;
-        }
-        return false;
+            lowest = Mathf.Min(lowest, bey.DurabilityShare);
+
+        if (lowest > settings.warningShare)
+            return 0f;
+
+        float depth = Mathf.InverseLerp(settings.warningShare, 0f, lowest);
+        return Mathf.Lerp(settings.warningStartStrength, 1f, depth);
     }
 
     private void CoverScreen()
