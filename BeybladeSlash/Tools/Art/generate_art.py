@@ -360,6 +360,63 @@ def wall(vertical):
     return img.transpose(Image.TRANSPOSE) if vertical else img
 
 
+def podium():
+    """A three tier stadium stand for the winner, lit along each lip."""
+    w, h = 520, 250
+    img = canvas(w, h)
+    d = ImageDraw.Draw(img)
+
+    def tier(width, top, height, face, lid):
+        x0, x1 = (w - width) / 2, (w + width) / 2
+        lip = 17  # half the height of the oval lid
+        def box(y):
+            return [x0 * SS, (y - lip) * SS, x1 * SS, (y + lip) * SS]
+        d.ellipse(box(top + height), fill=face, outline=INK, width=5 * SS)
+        d.rectangle([x0 * SS, top * SS, x1 * SS, (top + height) * SS], fill=face)
+        for x in (x0, x1):
+            d.line([(x * SS, top * SS), (x * SS, (top + height) * SS)], fill=INK, width=5 * SS)
+        d.ellipse(box(top), fill=lid, outline=(150, 232, 255, 255), width=5 * SS)
+
+    tier(500, 160, 62, (38, 34, 72, 255), (70, 66, 120, 255))
+    tier(370, 98, 56, (52, 50, 92, 255), (84, 82, 138, 255))
+    tier(250, 30, 58, (70, 66, 120, 255), (112, 108, 172, 255))
+    for x in (-62, 0, 62):  # gold chevrons on the front of the top tier
+        cx = w / 2 + x
+        poly(d, [((cx + dx) * SS, y * SS) for dx, y in
+                 ((-18, 57), (0, 69), (18, 57), (18, 70), (0, 82), (-18, 70))], (255, 196, 40, 255), 3)
+    return shrink(img)
+
+
+def rays():
+    """Light beams fanning out behind the winner, tinted and turned in game."""
+    def alpha(r, a):
+        beam = np.clip((np.cos(a * 14) - 0.2) * 3, 0, 1)
+        return beam * np.clip((1 - r) / 0.6, 0, 1) * np.clip(r / 0.12, 0, 1)
+    return radial(1024, alpha)
+
+
+def tumbleweed():
+    """A ball of dry twigs: all that turns up to a draw."""
+    size = 256
+    img = canvas(size)
+    d = ImageDraw.Draw(img)
+    rng = random.Random(21)
+    centre = size * SS / 2
+    twigs = []
+    for _ in range(46):
+        radius = rng.uniform(40, 112) * SS
+        start = rng.uniform(0, 360)
+        dx, dy = rng.uniform(-14, 14) * SS, rng.uniform(-14, 14) * SS
+        radius = min(radius, centre - max(abs(dx), abs(dy)) - 8 * SS)
+        box = [centre + dx - radius, centre + dy - radius * 0.88, centre + dx + radius, centre + dy + radius * 0.88]
+        twigs.append((box, start, start + rng.uniform(80, 210), rng.choice(
+            [(214, 166, 92, 255), (176, 126, 66, 255), (242, 206, 130, 255)])))
+    for box, a0, a1, colour in twigs:
+        d.arc(box, a0, a1, fill=INK, width=11 * SS)
+        d.arc(box, a0, a1, fill=colour, width=5 * SS)
+    return shrink(img)
+
+
 def main():
     for name, style in STYLES.items():
         body = bey_body(style)
@@ -377,6 +434,9 @@ def main():
     save(arena_floor(), ART / "Arena" / "Floor.png")
     save(wall(False), ART / "Arena" / "WallHorizontal.png")
     save(wall(True), ART / "Arena" / "WallVertical.png")
+    save(podium(), ART / "UI" / "Podium.png")
+    save(rays(), ART / "UI" / "Rays.png")
+    save(tumbleweed(), ART / "UI" / "Tumbleweed.png")
 
 
 if __name__ == "__main__":

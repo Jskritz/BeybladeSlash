@@ -62,6 +62,8 @@ public class BeyView : MonoBehaviour
         trail.emitting = false;
     }
 
+    public BeyDesign Design => design;
+
     public void Apply(in BeyMotion latest) => motion = latest;
 
     public void Launch(Vector2 direction, float power)
