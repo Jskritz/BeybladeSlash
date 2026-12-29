@@ -48,7 +48,9 @@ public class NetworkMatch : NetworkBehaviour
         ExplosionBounce.Clashed -= SendClash;
         ExplosionBounce.WallHit -= SendWallHit;
         match.MatchEnded -= SendMatchEnd;
-        Launcher(GuestSlot).HeldBeyHit -= SendHeldBeyHit;
+        // The beys can be destroyed first when the game is closing
+        if (match.Beys[GuestSlot] != null)
+            Launcher(GuestSlot).HeldBeyHit -= SendHeldBeyHit;
     }
 
     // Lets this device drag only the given bey, or none for -1
