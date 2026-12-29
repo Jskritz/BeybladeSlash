@@ -38,6 +38,10 @@ public class DraggableLauncher : MonoBehaviour
 
     private void Update()
     {
+        // A hit ends the aim
+        if (isDragging && Commands.IsHoldBroken)
+            CancelAim();
+
         Pointer pointer = Pointer.current;
         if (pointer == null)
             return;

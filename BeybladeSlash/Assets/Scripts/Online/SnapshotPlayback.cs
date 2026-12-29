@@ -14,6 +14,9 @@ public class SnapshotPlayback
     private readonly Queue<(double time, Action play)> events = new Queue<(double, Action)>();
     private double clock;
 
+    // The host time currently being shown
+    public double Clock => clock;
+
     // Snapshots can arrive out of order, and an old one is of no use
     public void Add(MatchSnapshot snapshot)
     {

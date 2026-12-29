@@ -5,6 +5,9 @@ public interface IBeyCommands
 {
     bool CanGrab { get; }
 
+    // True once a hit has cancelled the hold
+    bool IsHoldBroken { get; }
+
     // Stops the bey and holds it for aiming
     void Grab();
 
