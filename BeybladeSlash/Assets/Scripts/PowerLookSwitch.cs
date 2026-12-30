@@ -16,7 +16,7 @@ public class PowerLookSwitch : MonoBehaviour
 {
     private static readonly string[] Names = { "OLD, INKED", "OLD, FLASH", "RING, INKED", "RING, FLASH" };
 
-    public static PowerLook Look { get; set; } = PowerLook.OldInked;
+    public static PowerLook Look { get; set; } = PowerLook.RingInked;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Create() => DontDestroyOnLoad(new GameObject(nameof(PowerLookSwitch), typeof(PowerLookSwitch)));
