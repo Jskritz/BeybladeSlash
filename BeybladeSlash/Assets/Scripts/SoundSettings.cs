@@ -6,11 +6,15 @@ public class SoundSettings : ScriptableObject
 {
     [Header("Beys hitting each other")]
     public AudioClip clash;
-    [Range(0f, 1f)] public float clashVolume = 1f;
+    [Tooltip("Higher and shorter, for slow hits")]
+    public AudioClip clashLight;
+    [Tooltip("Hits slower than this use the light clash")]
+    [Min(0f)] public float clashLightSpeed = 10f;
+    [Range(0f, 1f)] public float clashVolume = 0.6f;
     [Tooltip("Impact speed at which a clash is at full volume")]
-    [Min(1f)] public float clashFullSpeed = 20f;
+    [Min(1f)] public float clashFullSpeed = 22f;
     [Tooltip("Share of the full volume the lightest clash still has")]
-    [Range(0f, 1f)] public float clashQuietest = 0.6f;
+    [Range(0f, 1f)] public float clashQuietest = 0.55f;
 
     [Header("Wall hits")]
     public AudioClip wall;

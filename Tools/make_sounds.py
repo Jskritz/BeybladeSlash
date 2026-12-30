@@ -97,17 +97,20 @@ def steady(rng, samples, count):
     return out[:count] / np.abs(out[:count]).max()
 
 
-def clash(seconds=0.75):
-    """A hit, then both beys scraping against each other, getting duller as it dies away."""
+def clash(seconds=0.75, rise=1.0):
+    """A hit, then both beys scraping against each other, getting duller as it dies away.
+
+    A higher rise plays the recordings faster, which raises their pitch.
+    """
     t = times(seconds)
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
         scrapes = []
         for number, speed in [(2, 2.3), (5, 1.7), (7, 2.8)]:
             path = download(work, "scrapes.zip", f"scrape-{number}.wav")
-            scrapes.append(steady(np.random.default_rng(4), recording(path, speed), len(t)))
+            scrapes.append(steady(np.random.default_rng(4), recording(path, speed * rise), len(t)))
         path = download(work, "sword_clash_-_starninjas_0.zip", "sword_clash.6.ogg")
-        hit = recording(path, 1.0)[:int(0.18 * RATE)]
+        hit = recording(path, rise)[:int(0.18 * RATE)]
     # A short rise takes the edge off the strike
     hit = fade_edges(hit * np.linspace(1, 0, len(hit)) ** 2, attack=0.012)
     grind = sum(scrapes)
@@ -115,7 +118,7 @@ def clash(seconds=0.75):
     grind[:len(hit)] += 0.45 * hit
     # The top end closes over the clip, so that it doesn't finish on a high note
     close = np.clip(t / (0.7 * seconds), 0, 1)
-    mix = band(grind, 150, 6500) * (1 - close) + band(grind, 150, 2500) * close
+    mix = band(grind, 150 * rise, 6500) * (1 - close) + band(grind, 150 * rise, 2500 * rise) * close
     # Held back at first, so that the opening doesn't jump out over the scrape
     swell = np.interp(t, [0, 0.2], [0.55, 1])
     return fade_edges(np.tanh(2.2 * mix / np.abs(mix).max()) * swell, attack=0.008, release=0.05)
@@ -171,6 +174,7 @@ if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
     # The same sounds on every run. Each seed is fixed to the take that was picked by ear.
     save("clash", clash(), peak=0.75)
+    save("clash_light", clash(seconds=0.4, rise=1.4), peak=0.75)
     rng = np.random.default_rng(7)
     rng.standard_normal(6 * len(times(0.5)))  # this take of the three below starts here
     save("wall", wall(rng))

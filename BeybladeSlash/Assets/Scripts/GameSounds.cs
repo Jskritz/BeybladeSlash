@@ -41,7 +41,8 @@ public class GameSounds : MonoBehaviour
     private void PlayClash(Vector2 point, Vector2 normal, float impactSpeed)
     {
         float strength = Mathf.Clamp01(impactSpeed / settings.clashFullSpeed);
-        PlayHit(clashSource, settings.clashVolume * Mathf.Lerp(settings.clashQuietest, 1f, strength));
+        AudioClip clip = impactSpeed < settings.clashLightSpeed ? settings.clashLight : settings.clash;
+        PlayHit(clashSource, clip, settings.clashVolume * Mathf.Lerp(settings.clashQuietest, 1f, strength));
     }
 
     private void PlayWallHit(Vector2 point, Vector2 normal, float impactSpeed, float speed)
@@ -50,7 +51,7 @@ public class GameSounds : MonoBehaviour
             return;
 
         float strength = Mathf.Clamp01(impactSpeed / settings.wallFullSpeed);
-        PlayHit(wallSource, settings.wallVolume * Mathf.Lerp(settings.wallQuietest, 1f, strength));
+        PlayHit(wallSource, settings.wall, settings.wallVolume * Mathf.Lerp(settings.wallQuietest, 1f, strength));
     }
 
     // Only beys held on this device scratch: an opponent's aim isn't shown here either
@@ -81,8 +82,9 @@ public class GameSounds : MonoBehaviour
             source.Stop();
     }
 
-    private void PlayHit(AudioSource source, float volume)
+    private void PlayHit(AudioSource source, AudioClip clip, float volume)
     {
+        source.clip = clip;
         source.volume = volume;
         source.pitch = 1f + Random.Range(-settings.pitchJitter, settings.pitchJitter);
         source.Play();

@@ -13,9 +13,11 @@ MonoBehaviour:
   m_Name: SoundSettings
   m_EditorClassIdentifier: Assembly-CSharp::SoundSettings
   clash: {fileID: 8300000, guid: 2197090e7c36132469fb689c5ca22d7d, type: 3}
-  clashVolume: 1
-  clashFullSpeed: 20
-  clashQuietest: 0.6
+  clashLight: {fileID: 8300000, guid: 2316e4f72fd34e2b8ff17558142dbbfb, type: 3}
+  clashLightSpeed: 10
+  clashVolume: 0.6
+  clashFullSpeed: 22
+  clashQuietest: 0.55
   wall: {fileID: 8300000, guid: da873264074b88f428d754c1d9e13dbe, type: 3}
   wallVolume: 0.25
   wallMinImpactSpeed: 2
