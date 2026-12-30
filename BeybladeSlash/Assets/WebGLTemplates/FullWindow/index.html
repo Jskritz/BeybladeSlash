@@ -41,11 +41,31 @@
       height: 100%;
       background: #ffee22;
     }
+
+    #turn-phone {
+      display: none;
+      position: fixed;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      background: #141228;
+      color: #ffee22;
+      font: bold 24px sans-serif;
+      text-align: center;
+    }
+
+    /* The game is landscape only: an upright phone or tablet is covered until it is turned */
+    @media (orientation: portrait) and (pointer: coarse) {
+      #turn-phone {
+        display: flex;
+      }
+    }
   </style>
 </head>
 <body>
   <canvas id="unity-canvas" tabindex="-1"></canvas>
   <div id="loading"><div id="loading-fill"></div></div>
+  <div id="turn-phone">Turn your phone sideways</div>
   <script src="Build/{{{ LOADER_FILENAME }}}"></script>
   <script>
     var loading = document.getElementById("loading");

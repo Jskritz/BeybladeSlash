@@ -22,7 +22,7 @@ python Tools/serve_web.py
 ```
 
 Open the "On your phone" address it prints. The first time, Windows asks whether Python may accept connections:
-allow it on private networks. Play in landscape.
+allow it on private networks.
 
 The server is for testing on your own network. It serves only `Builds/Web`.
 
@@ -30,6 +30,8 @@ The server is for testing on your own network. It serves only `Builds/Web`.
 
 - A browser reaches the relay over a secure web socket (WSS), the desktop build over DTLS. The relay joins the two.
 - The page is `Assets/WebGLTemplates/FullWindow`: the game fills the window, and touches don't scroll or zoom.
+- Phones play in landscape only. An upright phone shows a "turn your phone sideways" screen instead of the game;
+  an online match keeps running underneath.
 - Browsers slow or stop a hidden tab. A host that switches away stalls the match for both players.
 - Two tabs of one browser share the same anonymous player, so they can't join each other. Use two browsers, a
   private window, or two devices.
