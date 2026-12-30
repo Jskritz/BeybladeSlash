@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// The full screen menu shown until a match begins: host, join, or play alone.
+// The full screen menu shown until a match begins: host, join, or play alone, then the pick of beasts.
 // Added to the game at start-up from Resources, and lives across scene loads.
 [RequireComponent(typeof(OnlineSession))]
 public class StartMenu : MonoBehaviour
@@ -17,6 +17,8 @@ public class StartMenu : MonoBehaviour
     [SerializeField] private Button joinButton;
     [SerializeField] private Button aloneButton;
 
+    [SerializeField] private DraftScreen draft;
+
     [Header("Waiting for the other player")]
     [SerializeField] private GameObject waiting;
     [SerializeField] private TextMeshProUGUI joinCode;
@@ -25,6 +27,7 @@ public class StartMenu : MonoBehaviour
 
     private OnlineSession session;
     private bool isPlaying;
+    private GameManager drafting; // the match whose beasts are being picked
     private bool isAlone; // chosen for the rest of the run, so rematches start straight away
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -39,6 +42,7 @@ public class StartMenu : MonoBehaviour
         session = GetComponent<OnlineSession>();
         session.Changed += OnSessionChanged;
         GameManager.Began += OnMatchBegan;
+        GameManager.DraftChanged += OnDraftChanged;
         SceneManager.sceneLoaded += OnSceneLoaded;
 
         hostButton.onClick.AddListener(async () => await session.Host());
@@ -51,23 +55,35 @@ public class StartMenu : MonoBehaviour
     private void OnDestroy()
     {
         GameManager.Began -= OnMatchBegan;
+        GameManager.DraftChanged -= OnDraftChanged;
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
     private void PlayAlone()
     {
         isAlone = true;
-        FindFirstObjectByType<GameManager>().Begin();
+        DraftAlone();
     }
+
+    private static void DraftAlone() => FindFirstObjectByType<GameManager>().OpenDraft(slot => true);
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         if (isAlone)
-            FindFirstObjectByType<GameManager>().Begin();
+            DraftAlone();
+    }
+
+    // A rematch opens a new draft over the match that was playing
+    private void OnDraftChanged(GameManager match)
+    {
+        drafting = match;
+        isPlaying = false;
+        Refresh();
     }
 
     private void OnMatchBegan()
     {
+        drafting = null;
         isPlaying = true;
         Refresh();
     }
@@ -75,9 +91,10 @@ public class StartMenu : MonoBehaviour
     private void OnSessionChanged()
     {
         // The session only gets busy while connecting or ending, and neither is playing
-        if (session.IsBusy && isPlaying)
+        if (session.IsBusy && (isPlaying || drafting != null))
         {
             isPlaying = false;
+            drafting = null;
             FindFirstObjectByType<GameManager>().Hold();
         }
         Refresh();
@@ -85,16 +102,21 @@ public class StartMenu : MonoBehaviour
 
     private void Refresh()
     {
-        bool idle = !session.IsOnline && !session.IsBusy;
-        bool hosting = session.JoinCode != null && !session.IsBusy;
+        bool picking = drafting != null;
+        bool idle = !session.IsOnline && !session.IsBusy && !picking;
+        bool hosting = session.JoinCode != null && !session.IsBusy && !picking;
 
         panel.SetActive(!isPlaying);
         choices.SetActive(idle);
         waiting.SetActive(hosting);
+        if (picking)
+            draft.Show(drafting);
+        else
+            draft.Hide();
         joinButton.interactable = !string.IsNullOrWhiteSpace(codeField.text);
 
         joinCode.text = session.JoinCode;
         // A joined player has nothing to do but wait for the match to begin
-        status.text = session.IsOnline && !session.IsBusy && !hosting ? "Joining..." : session.Status;
+        status.text = session.IsOnline && !session.IsBusy && !hosting && !picking ? "Joining..." : session.Status;
     }
 }

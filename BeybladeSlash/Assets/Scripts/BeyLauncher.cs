@@ -2,7 +2,7 @@ using UnityEngine;
 
 // The physics side of grabbing and launching a bey. Only the device that runs the match uses it,
 // and it checks every command, whoever it came from.
-[RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(Rigidbody2D), typeof(BeyPower))]
 public class BeyLauncher : MonoBehaviour, IBeyCommands
 {
     public float maxLaunchForce = 10f;
@@ -21,6 +21,9 @@ public class BeyLauncher : MonoBehaviour, IBeyCommands
     private const double MaxReleaseDelay = 1.0;
 
     private Rigidbody2D rb;
+    private BeyPower power;
+    private double grabTime;
+    private bool powerPending; // the waiting launch is to unleash the power
     private bool held;
     private bool launched;
     private Vector2 pendingImpulse;
@@ -42,12 +45,23 @@ public class BeyLauncher : MonoBehaviour, IBeyCommands
     // Whether a release still launches, given the match time the player was seeing when they let go
     public bool StillCounts(double hitAt, double seenAt) => seenAt <= hitAt + hitReleaseGrace;
 
-    private void Awake() => rb = GetComponent<Rigidbody2D>();
+    // How close the current hold is to unleashing the power, from 0 to 1
+    public float PowerCharge => held && power.IsReady && !IsHoldBroken ? ChargeAt(Time.timeAsDouble) : 0f;
+
+    private float ChargeAt(double time) =>
+        power.HoldTime > 0f ? Mathf.Clamp01((float)((time - grabTime) / power.HoldTime)) : 0f;
+
+    private void Awake()
+    {
+        rb = GetComponent<Rigidbody2D>();
+        power = GetComponent<BeyPower>();
+    }
 
     private void OnDisable()
     {
         held = false;
         pendingImpulse = Vector2.zero;
+        power.End();
     }
 
     void IBeyCommands.Grab() => TryGrab();
@@ -59,6 +73,8 @@ public class BeyLauncher : MonoBehaviour, IBeyCommands
 
         held = true;
         hitTime = null;
+        grabTime = Time.timeAsDouble;
+        power.End();
         Stop();
         return true;
     }
@@ -77,6 +93,7 @@ public class BeyLauncher : MonoBehaviour, IBeyCommands
             return;
 
         pendingImpulse = Vector2.ClampMagnitude(drag, maxDragDistance) / maxDragDistance * maxLaunchForce;
+        powerPending = power.IsReady && ChargeAt(seenAt) >= 1f;
         ApplyPendingImpulse();
     }
 
@@ -96,6 +113,7 @@ public class BeyLauncher : MonoBehaviour, IBeyCommands
         if (launched && !held && IsSlowerThan(stopVelocityThreshold))
         {
             Stop();
+            power.End();
             launched = false;
         }
     }
@@ -108,8 +126,12 @@ public class BeyLauncher : MonoBehaviour, IBeyCommands
         if (pendingImpulse == Vector2.zero || !rb.simulated)
             return;
 
-        rb.AddForce(pendingImpulse, ForceMode2D.Impulse);
-        Launched?.Invoke(pendingImpulse.normalized, pendingImpulse.magnitude / maxLaunchForce);
+        float share = pendingImpulse.magnitude / maxLaunchForce;
+        if (powerPending)
+            power.Activate();
+
+        rb.AddForce(pendingImpulse * power.Modifiers.launchSpeed, ForceMode2D.Impulse);
+        Launched?.Invoke(pendingImpulse.normalized, share);
         pendingImpulse = Vector2.zero;
         launched = true;
     }

@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94ff3f6e01e43db4fb85d06ce27205e3, type: 3}
+  m_Name: SoundSettings
+  m_EditorClassIdentifier: Assembly-CSharp::SoundSettings
+  clash: {fileID: 8300000, guid: 2197090e7c36132469fb689c5ca22d7d, type: 3}
+  clashLight: {fileID: 8300000, guid: 2316e4f72fd34e2b8ff17558142dbbfb, type: 3}
+  clashLightMaxDamage: 4
+  clashVolume: 0.6
+  clashFullSpeed: 22
+  clashQuietest: 0.55
+  wall: {fileID: 8300000, guid: da873264074b88f428d754c1d9e13dbe, type: 3}
+  wallVolume: 0.25
+  wallMinImpactSpeed: 2
+  wallFullSpeed: 20
+  wallQuietest: 0.3
+  scratch: {fileID: 8300000, guid: cabc210b41663c5499cac21327d6b3af, type: 3}
+  scratchHard: {fileID: 8300000, guid: 9c848bf75b86ae848aa2bb25eac47695, type: 3}
+  scratchVolume: {x: 0.12, y: 0.4}
+  scratchPitch: {x: 0.7, y: 1.15}
+  scratchFade: 0.06
+  finish: {fileID: 8300000, guid: a72097c685ca461ba3b407724b4dc19a, type: 3}
+  shutter: {fileID: 8300000, guid: f44c1fa1b6df470793f9071101c3bc84, type: 3}
+  winner: {fileID: 8300000, guid: 6b8bf5fd97e74f91940cd44b3207e0fc, type: 3}
+  draw: {fileID: 8300000, guid: 495fe652d1cb4fdab222b4b993c58347, type: 3}
+  rustle: {fileID: 8300000, guid: 3f6b9699cbe3418bb4424b17cdad2fee, type: 3}
+  endVolume: 0.6
+  rustleVolume: 0.35
+  powerReady: {fileID: 8300000, guid: de9867c5962547dead2ba62db4539abf, type: 3}
+  powerReadyVolume: 0.8
+  powerVolume: 0.6
+  duckUnderHigher: 0.3
+  duckUnderNewer: 0.6
+  duckTime: 0.08
+  duckRecoverTime: 0.25
+  maxAlike: 3
+  pitchJitter: 0.06

@@ -13,6 +13,8 @@ public class GameManager : MonoBehaviour
     [SerializeField, Tooltip("One per player. A bey's place in this list is its player slot.")]
     private CharacterStatus[] beys;
 
+    [SerializeField] private BeastRoster roster;
+
     private MatchState state;
     private float[] durabilities;
 
@@ -47,11 +49,57 @@ public class GameManager : MonoBehaviour
         AcceptInput(slot => false);
     }
 
-    // Starts the match with both beys played on this device
-    public void Begin() => Begin(slot => true);
+    // The pick of beasts that comes before the match
+    public BeastDraft Draft { get; private set; }
 
-    // Starts the match with this device playing one bey
-    public void Begin(int ownSlot) => Begin(slot => slot == ownSlot);
+    // Raised when the draft opens and after every pick
+    public static event Action<GameManager> DraftChanged;
+
+    // Takes over from the local pick when set
+    public Action<int> PickOverride { get; set; }
+
+    // Opens the draft, with a random player to pick first. The match begins once both have picked.
+    public void OpenDraft(Predicate<int> isPlayedHere) =>
+        ShowDraft(BeastDraft.Open(UnityEngine.Random.Range(0, beys.Length)), isPlayedHere);
+
+    public void ShowDraft(BeastDraft draft, Predicate<int> isPlayedHere)
+    {
+        Draft = draft;
+        playedHere = isPlayedHere;
+        DraftChanged?.Invoke(this);
+
+        if (!draft.IsDone)
+            return;
+
+        for (int i = 0; i < beys.Length; i++)
+            Equip(i, roster.Get(draft.PickOf(i)));
+        Begin(isPlayedHere);
+    }
+
+    // A pick made on this device
+    public void Pick(int beast)
+    {
+        if (!IsPlayedHere(Draft.ChooserSlot))
+            return;
+
+        if (PickOverride != null)
+            PickOverride(beast);
+        else
+            Pick(Draft.ChooserSlot, beast);
+    }
+
+    public void Pick(int slot, int beast)
+    {
+        BeastDraft next = Draft;
+        if (next.TryPick(slot, beast, roster.beasts.Length))
+            ShowDraft(next, playedHere);
+    }
+
+    private void Equip(int slot, Beast beast)
+    {
+        beys[slot].GetComponent<BeyPower>().Equip(beast, roster.powerHoldTime, roster.powerChargeDistance);
+        beys[slot].GetComponentInChildren<BeyView>().SetDesign(beast.design);
+    }
 
     private void Begin(Predicate<int> isPlayedHere)
     {

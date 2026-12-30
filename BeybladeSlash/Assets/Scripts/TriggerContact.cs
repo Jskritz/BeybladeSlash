@@ -8,12 +8,14 @@ public class TriggerContact : MonoBehaviour
     private float lastTriggerTime = -999f;
 
     private Rigidbody2D rb;
+    private BeyPower power;
     private Vector2 velocityBeforeStep;
     private Vector2 positionBeforeStep;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        power = GetComponent<BeyPower>();
         if (settings == null)
             Debug.LogWarning("TriggerContact has no DamageSettings, so hits will deal no damage.", this);
     }
@@ -49,8 +51,8 @@ public class TriggerContact : MonoBehaviour
                               DirectionAtImpact(otherContact, reach), out float damage, out float otherDamage);
 
         // A bey that takes nothing is reported too, so that both show a number
-        ApplyDamage(this, damage);
-        ApplyDamage(otherContact, otherDamage);
+        ApplyDamage(this, otherContact, damage);
+        ApplyDamage(otherContact, this, otherDamage);
     }
 
     // The unit vector from this bey's centre to the other's at the moment they first touched.
@@ -82,10 +84,11 @@ public class TriggerContact : MonoBehaviour
         return ((CircleCollider2D)beyCollider).radius * Mathf.Abs(beyCollider.transform.lossyScale.x);
     }
 
-    private static void ApplyDamage(TriggerContact bey, float damage)
+    // Both beys' powers can change what the formula gave
+    private static void ApplyDamage(TriggerContact bey, TriggerContact attacker, float damage)
     {
         CharacterStatus status = bey.GetComponent<CharacterStatus>();
         if (status != null)
-            status.ChangeDurability(damage);
+            status.ChangeDurability(damage * attacker.power.Modifiers.damageDealt * bey.power.Modifiers.damageTaken);
     }
 }

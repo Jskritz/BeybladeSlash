@@ -25,11 +25,13 @@ public class ExplosionBounce : MonoBehaviour
 
     private float lastExplosionTime = -999f;
     private Rigidbody2D rb;
+    private BeyPower power;
     private Vector2 velocityBeforeStep;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        power = GetComponent<BeyPower>();
         if (settings == null)
             Debug.LogWarning("ExplosionBounce has no ClashSettings, so clashes will only bounce.", this);
     }
@@ -56,6 +58,9 @@ public class ExplosionBounce : MonoBehaviour
         Vector2 normal = contact.normal;
         if (Vector2.Dot(normal, rb.position - contact.point) < 0f)
             normal = -normal;
+
+        // Unity has already solved the bounce
+        rb.linearVelocity = power.AfterBounce(rb.linearVelocity, velocityBeforeStep.magnitude);
 
         float impactSpeed = -Vector2.Dot(velocityBeforeStep, normal);
         WallHit?.Invoke(contact.point, normal, impactSpeed, velocityBeforeStep.magnitude);
@@ -94,6 +99,8 @@ public class ExplosionBounce : MonoBehaviour
         Vector2 velocityA = rb.linearVelocity;
         Vector2 velocityB = other.rb.linearVelocity;
         AddClashFeel(normal, impactSpeed, other, ref velocityA, ref velocityB);
+        velocityA = power.AfterBounce(velocityA, velocityBeforeStep.magnitude);
+        velocityB = other.power.AfterBounce(velocityB, other.velocityBeforeStep.magnitude);
 
         StartCoroutine(PauseBoth(rb, other.rb, velocityA, velocityB));
     }
