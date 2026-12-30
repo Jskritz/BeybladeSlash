@@ -84,6 +84,10 @@ public class OnlineSession : MonoBehaviour
         var holder = new GameObject("NetworkManager");
         DontDestroyOnLoad(holder);
         var transport = holder.AddComponent<UnityTransport>();
+#if UNITY_WEBGL
+        // A browser reaches the relay over a secure web socket, which the session asks for by itself
+        transport.UseWebSockets = true;
+#endif
         network = holder.AddComponent<NetworkManager>();
         network.NetworkConfig = new NetworkConfig { NetworkTransport = transport };
         network.OnClientDisconnectCallback += OnDisconnected;

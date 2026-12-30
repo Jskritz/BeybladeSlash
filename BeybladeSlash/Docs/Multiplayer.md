@@ -1,6 +1,6 @@
 # Online play
 
-Two players, one of them hosting. Netcode for GameObjects, connected through Unity Relay with a join code.
+Two players, one of them hosting. Netcode for GameObjects, connected through Unity Relay with a join code. The browser build is covered in [Web.md](Web.md).
 
 ## Playing
 

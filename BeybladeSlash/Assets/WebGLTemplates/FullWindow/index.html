@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <style>
+    /* The game fills the window, and a finger on it never scrolls, zooms or selects the page */
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #141228;
+    }
+
+    #unity-canvas {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #loading {
+      position: fixed;
+      left: 25%;
+      top: 50%;
+      width: 50%;
+      height: 6px;
+      background: #2c2850;
+    }
+
+    #loading-fill {
+      width: 0;
+      height: 100%;
+      background: #ffee22;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loading"><div id="loading-fill"></div></div>
+  <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+  <script>
+    var loading = document.getElementById("loading");
+    var fill = document.getElementById("loading-fill");
+
+    createUnityInstance(document.getElementById("unity-canvas"), {
+      dataUrl: "Build/{{{ DATA_FILENAME }}}",
+      frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+      codeUrl: "Build/{{{ CODE_FILENAME }}}",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}}
+    }, function (progress) {
+      fill.style.width = 100 * progress + "%";
+    }).then(function () {
+      loading.remove();
+    }).catch(function (message) {
+      alert(message);
+    });
+  </script>
+</body>
+</html>
