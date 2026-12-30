@@ -31,6 +31,7 @@ public class GameSounds : MonoBehaviour
         ExplosionBounce.Clashed += NoteClash;
         CharacterStatus.DurabilityLost += NoteDamage;
         ExplosionBounce.WallHit += PlayWallHit;
+        match.CountedDown += PlayCount;
         MatchEndScreen.Cued += PlayMatchEnd;
         BeyPowerView.Cued += PlayPower;
     }
@@ -40,6 +41,7 @@ public class GameSounds : MonoBehaviour
         ExplosionBounce.Clashed -= NoteClash;
         CharacterStatus.DurabilityLost -= NoteDamage;
         ExplosionBounce.WallHit -= PlayWallHit;
+        match.CountedDown -= PlayCount;
         MatchEndScreen.Cued -= PlayMatchEnd;
         BeyPowerView.Cued -= PlayPower;
     }
@@ -87,12 +89,15 @@ public class GameSounds : MonoBehaviour
             sounds.Play(design.powerSound, SoundPriority.Power, settings.powerVolume);
     }
 
+    private void PlayCount(int count) =>
+        sounds.Play(count > 0 ? settings.count : settings.go, SoundPriority.Match, settings.countdownVolume);
+
     // These are layered, so that each rings out under the next
     private void PlayMatchEnd(MatchEndCue cue, float strength)
     {
         if (cue == MatchEndCue.Bounce)
         {
-            PlayHit(settings.rustle, SoundPriority.Ending, settings.rustleVolume * Mathf.Lerp(0.4f, 1f, strength));
+            PlayHit(settings.rustle, SoundPriority.Match, settings.rustleVolume * Mathf.Lerp(0.4f, 1f, strength));
             return;
         }
 
@@ -104,7 +109,7 @@ public class GameSounds : MonoBehaviour
             MatchEndCue.Winner => settings.winner,
             _ => settings.draw
         };
-        sounds.Play(clip, SoundPriority.Ending, settings.endVolume);
+        sounds.Play(clip, SoundPriority.Match, settings.endVolume);
     }
 
     // Only beys held on this device scratch: an opponent's aim isn't shown here either
