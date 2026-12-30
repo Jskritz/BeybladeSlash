@@ -15,6 +15,12 @@ public class BeyDesign : ScriptableObject
     [Tooltip("The beast, flashed over the bey as its power is unleashed. White, tinted in game.")]
     public Sprite spirit;
 
+    [Tooltip("The coiled beast inked over the bey. Alpha is the drawing, red is when each part is inked.")]
+    public Texture2D seal;
+
+    [Tooltip("The shape a powered bey leaves behind it")]
+    public TrailStyle trailStyle;
+
     [Tooltip("Colour of the aura, trail, wind-up sparks and power")]
     public Color energyColor = Color.white;
 }

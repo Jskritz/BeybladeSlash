@@ -6,6 +6,7 @@ using UnityEngine;
 //   held                wind gathers around the bey
 //   power unleashed     the beast flares up, and the blade shines with spikes of light until the power ends
 //   power ended         all of that shrinks and fades away
+// PowerLookSwitch picks between the beast spirit with wind and spikes, and the seal with a beast trail.
 public class BeyPowerView : MonoBehaviour
 {
     [SerializeField] private BeyFeelSettings settings;
@@ -18,6 +19,8 @@ public class BeyPowerView : MonoBehaviour
     [SerializeField, Tooltip("The bey's silhouette, a child of the spinning sprite")]
     private SpriteRenderer shine;
     [SerializeField] private SpriteRenderer glint;
+    [SerializeField] private BeastSeal seal;
+    [SerializeField] private BeastTrail trail;
 
     private Color color = Color.white;
     private float windAngle;
@@ -35,6 +38,8 @@ public class BeyPowerView : MonoBehaviour
         color = design.energyColor;
         spirit.sprite = design.spirit;
         shine.sprite = design.flash;
+        seal.Dress(design.seal);
+        trail.Dress(design.trailStyle, design.energyColor);
     }
 
     public void Draw(float gauge, float charge, bool isPowered, float dt)
@@ -64,6 +69,12 @@ public class BeyPowerView : MonoBehaviour
         DrawEmpowered(on, shrink, dt);
         DrawShine(on);
         DrawFlare(on, shrink);
+
+        seal.Draw(flareAge, color, PowerLookSwitch.UseSeals ? on : 0f);
+        // Left only while the power is really at work: the path behind it fades by itself
+        trail.Draw(isPowered && PowerLookSwitch.UseSeals);
+        if (!PowerLookSwitch.UseSeals)
+            trail.Clear();
     }
 
     private void DrawAura(bool isFull, float gauge, float charge, float on, float shrink, float breath, float dt)
@@ -72,12 +83,17 @@ public class BeyPowerView : MonoBehaviour
         aura = Mathf.MoveTowards(aura, target, dt / settings.powerAuraFadeTime);
 
         float soft = aura * settings.powerAuraAlpha * Mathf.Lerp(0.75f, 1f, breath);
-        float light = Mathf.Max(on * settings.powerOnGlowAlpha, soft, charge * settings.powerGatherStrength);
+        // Held close around the bey when there is a beast trail to see behind it
+        float onAlpha = PowerLookSwitch.UseSeals ? settings.sealGlowAlpha : settings.powerOnGlowAlpha;
+        float onSize = PowerLookSwitch.UseSeals ? settings.sealGlowSize : settings.powerOnGlowSize;
+        float light = Mathf.Max(on * onAlpha, soft, charge * settings.powerGatherStrength);
         // The light swells for a moment as the gauge fills and as the power is unleashed
-        float swell = Mathf.Max(Fading(fullAge, settings.powerShineTime), Fading(flareAge, settings.powerBurstTime));
+        float unleashed = PowerLookSwitch.UseSeals ? flareAge - settings.sealDrawTime : flareAge;
+        float swell = Mathf.Max(Fading(fullAge, settings.powerShineTime),
+                                unleashed < 0f ? 0f : Fading(unleashed, settings.powerBurstTime));
         float size = Mathf.Lerp(settings.powerNearlySize, settings.powerAuraSize, aura);
         if (on > 0f)
-            size = Mathf.Max(size, settings.powerOnGlowSize * shrink);
+            size = Mathf.Max(size, onSize * shrink);
         Show(glow, color, Mathf.Max(light, swell), size * (1f + 0.7f * swell * swell));
 
         // Faint flames belong to the gauge only, so that the empowered bey looks like something else
@@ -93,7 +109,7 @@ public class BeyPowerView : MonoBehaviour
         float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * settings.powerPulseRate * 2f * Mathf.PI);
 
         coronaAngle = Mathf.Repeat(coronaAngle + settings.powerCoronaSpin * 360f * dt, 360f);
-        Show(corona, color, on * Mathf.Lerp(0.7f, 0.95f, pulse),
+        Show(corona, color, PowerLookSwitch.UseSeals ? 0f : on * Mathf.Lerp(0.7f, 0.95f, pulse),
              settings.powerCoronaSize * shrink * Mathf.Lerp(0.92f, 1.06f, pulse));
         corona.transform.localRotation = Quaternion.Euler(0f, 0f, coronaAngle);
 
@@ -139,7 +155,9 @@ public class BeyPowerView : MonoBehaviour
 
     private void DrawWind(float charge, float on, float shrink, float dt)
     {
-        float strength = Mathf.Max(on, charge * charge * settings.powerGatherStrength);
+        // With a beast trail the wind only gathers during the hold, and leaves as the power starts
+        float gathering = charge * charge * settings.powerGatherStrength;
+        float strength = PowerLookSwitch.UseSeals ? (on > 0f ? 0f : gathering) : Mathf.Max(on, gathering);
         windAngle = Mathf.Repeat(windAngle + Mathf.Lerp(settings.powerWindSpin.x, settings.powerWindSpin.y, strength) *
                                  360f * dt, 360f);
         // Draws in toward the bey as it gathers
@@ -152,12 +170,13 @@ public class BeyPowerView : MonoBehaviour
     // A shock ring, and the beast bursting up over the bey before it fades away
     private void DrawFlare(float on, float shrink)
     {
-        float ring = Mathf.Clamp01(flareAge / settings.powerBurstTime);
+        float ring = PowerLookSwitch.UseSeals ? 1f : Mathf.Clamp01(flareAge / settings.powerBurstTime);
         Show(burst, Color.Lerp(Color.white, color, ring), ring < 1f ? 1f - ring * ring : 0f,
              Mathf.Lerp(0.8f, settings.powerBurstSize, 1f - (1f - ring) * (1f - ring)));
 
         float t = Mathf.Clamp01(flareAge / settings.powerSpiritTime);
-        float alpha = t < 1f ? Mathf.Clamp01((1f - t) / 0.35f) * settings.powerSpiritAlpha * on : 0f;
+        float alpha = t < 1f && !PowerLookSwitch.UseSeals
+            ? Mathf.Clamp01((1f - t) / 0.35f) * settings.powerSpiritAlpha * on : 0f;
         float grow = Mathf.Clamp01(t / 0.2f);
         float overshoot = Mathf.Sin(grow * Mathf.PI) * 0.15f;
         float size = settings.powerSpiritSize * shrink * (Mathf.Lerp(0.3f, 1f, grow) + overshoot + 0.18f * t);

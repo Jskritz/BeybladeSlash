@@ -12,6 +12,14 @@ from the rest.
   is. Wind gathers on a held bey. As the power is unleashed the beast flares up over the bey, and flames and wind
   stay until the power ends. `BeyPowerView` draws this, tuned in `BeyFeelSettings`.
 
+Two looks for an unleashed power can be compared in play: press V, or the button at the top left (`PowerLookSwitch`).
+
+- **New:** the beast's coiled seal is inked over the bey and breaks into cut-paper pieces (`BeastSeal`), and a powered
+  bey leaves its beast's trail (`BeastTrail`): scale serpent, claw rake, flame tail or shell stones.
+- **Old:** the beast spirit with a shock ring, then wind and spikes around the bey.
+
+Once one is chosen, remove the switch and the other look. `Tools/Art/seals.py` draws the seals.
+
 | Beast | Power | Starting value |
 |---|---|---|
 | Dragon | Launches faster | 115% launch speed |

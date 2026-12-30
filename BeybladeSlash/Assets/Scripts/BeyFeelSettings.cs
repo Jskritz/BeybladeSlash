@@ -140,6 +140,26 @@ public class BeyFeelSettings : ScriptableObject
     [Tooltip("The power has to be off this long before the beast can appear again")]
     [Min(0f)] public float powerFlareGap = 0.25f;
 
+    [Header("Beast seal and trail, sizes in bey widths")]
+    [Tooltip("Seconds the seal takes to be inked, stays whole, then takes to shatter")]
+    [Min(0.01f)] public float sealDrawTime = 0.6f;
+    [Min(0f)] public float sealHoldTime = 0.35f;
+    [Min(0.01f)] public float sealShatterTime = 0.55f;
+    [Min(1f)] public float sealSize = 3.6f;
+    [Range(0f, 1f)] public float sealAlpha = 0.9f;
+
+    [Tooltip("The light around a bey that leaves a beast trail")]
+    [Min(1f)] public float sealGlowSize = 1.5f;
+    [Range(0f, 1f)] public float sealGlowAlpha = 0.5f;
+    [Range(0f, 1f)] public float beastTrailAlpha = 1f;
+    [Tooltip("Seconds of path the flame tail covers, how far apart its tongues are and how much they weave")]
+    [Min(0.05f)] public float flameTailTime = 0.5f;
+    [Min(0f)] public float flameTailSpread = 0.23f;
+    [Min(0f)] public float flameTailWave = 0.09f;
+    [Tooltip("Ground covered between shell stones, and seconds each one lasts")]
+    [Min(0.1f)] public float shellStoneSpacing = 0.6f;
+    [Min(0.1f)] public float shellStoneTime = 1.1f;
+
     [Header("Balance")]
     [Tooltip("Stiffness and damping of the spring that returns a bey upright")]
     [Min(1f)] public float balanceStiffness = 260f;
