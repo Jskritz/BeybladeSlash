@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 6c0a035539a4e10419eb4450d656a298
+guid: fc2cec3662c7baa49bd6274723a50e01
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1877066966541283789
-    second: CraneFlash_0
+      213: -3166349697689840359
+    second: BirdBody_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,7 +139,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: CraneFlash_0
+      name: BirdBody_0
       rect:
         serializedVersion: 2
         x: 0
@@ -154,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 33ecfaff98153f5e0800000000000000
-      internalID: -1877066966541283789
+      spriteID: 915188ad9bdde04d0800000000000000
+      internalID: -3166349697689840359
       vertices: []
       indices: 
       edges: []
@@ -174,7 +174,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      CraneFlash_0: -1877066966541283789
+      BirdBody_0: -3166349697689840359
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

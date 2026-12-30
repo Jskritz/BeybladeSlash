@@ -1,6 +1,6 @@
 # Beasts and their powers
 
-Four beys, after beasts of Chinese mythology. Before each match a random player picks one, then the other picks
+Four beys, after the Four Symbols of Chinese mythology. Before each match a random player picks one, then the other picks
 from the rest.
 
 ## Using a power
@@ -14,8 +14,8 @@ from the rest.
 |---|---|---|
 | Dragon | Launches faster | 115% launch speed |
 | Tiger | Deals more damage | 125% damage dealt |
-| Crane | Keeps its speed off walls and the other bey | 60% of the lost speed given back |
-| Ox | Takes less damage | 75% damage taken |
+| Bird | Keeps its speed off walls and the other bey | 60% of the lost speed given back |
+| Tortoise | Takes less damage | 75% damage taken |
 
 ## Tuning
 

@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 38608a7913be50c2bab6f5fc22f84902, type: 3}
-  m_Name: Ox
+  m_Name: Tortoise
   m_EditorClassIdentifier: Assembly-CSharp::Beast
-  displayName: Ox
+  displayName: Tortoise
   powerSummary: Takes less damage
   design: {fileID: 11400000, guid: 8e1e83422c715c958b3db04d10042139, type: 2}
   power:

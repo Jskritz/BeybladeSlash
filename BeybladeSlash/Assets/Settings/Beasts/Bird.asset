@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 38608a7913be50c2bab6f5fc22f84902, type: 3}
-  m_Name: Crane
+  m_Name: Bird
   m_EditorClassIdentifier: Assembly-CSharp::Beast
-  displayName: Crane
+  displayName: Bird
   powerSummary: Keeps speed off bounces
   design: {fileID: 11400000, guid: 977f6a50db95d134e85efc91c31186f5, type: 2}
   power:

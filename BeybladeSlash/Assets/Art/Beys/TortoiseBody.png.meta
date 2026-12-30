@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 0cbd4e7189105c5d9001827139266da5
+guid: 2fdd2154287f5068ad28766daccde987
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 5690017762857737135
-    second: OxFlash_0
+      213: 4482710983416121585
+    second: TortoiseBody_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,7 +139,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: OxFlash_0
+      name: TortoiseBody_0
       rect:
         serializedVersion: 2
         x: 29
@@ -154,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: fab5cc0220107fe40800000000000000
-      internalID: 5690017762857737135
+      spriteID: 1f8824593e9c53e30800000000000000
+      internalID: 4482710983416121585
       vertices: []
       indices: 
       edges: []
@@ -174,7 +174,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      OxFlash_0: 5690017762857737135
+      TortoiseBody_0: 4482710983416121585
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

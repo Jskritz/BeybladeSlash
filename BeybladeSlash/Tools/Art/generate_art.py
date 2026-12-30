@@ -24,10 +24,10 @@ STYLES = {
                    accent=(214, 255, 236), core=(160, 255, 220), sweep=0.66, notch=False),
     "Tiger": dict(blades=3, main=(236, 236, 244), shade=(138, 140, 164), lite=(255, 255, 255),
                   accent=(255, 190, 36), core=(255, 222, 96), sweep=0.50, notch=True),
-    "Crane": dict(blades=6, main=(226, 44, 40), shade=(138, 14, 40), lite=(255, 126, 86),
-                  accent=(255, 244, 232), core=(255, 250, 240), sweep=0.74, notch=False),
-    "Ox": dict(blades=2, main=(96, 62, 186), shade=(46, 28, 108), lite=(160, 126, 255),
-               accent=(236, 150, 60), core=(255, 186, 96), sweep=0.30, notch=True),
+    "Bird": dict(blades=6, main=(226, 44, 40), shade=(138, 14, 40), lite=(255, 126, 86),
+                 accent=(255, 196, 120), core=(255, 232, 170), sweep=0.74, notch=False),
+    "Tortoise": dict(blades=4, main=(96, 62, 186), shade=(46, 28, 108), lite=(160, 126, 255),
+                     accent=(132, 120, 168), core=(196, 176, 255), sweep=0.10, notch=False),
 }
 
 def canvas(w, h=None):
@@ -108,16 +108,19 @@ def emblem(d, name, style):
     elif name == "Tiger":  # three claw slashes
         for x in (-10, 0, 10):
             shape([(x + 7, 18), (x + 3, 1), (x - 8, -17), (x - 2, 0)], colour)
-    elif name == "Crane":  # spread wings and a raised head
+    elif name == "Bird":   # spread wings, a crest and a flame of a tail
         for side in (1, -1):
-            shape([(side * 2, -4), (side * 9, 8), (side * 20, 12), (side * 15, 4), (side * 18, 2),
-                   (side * 11, -3), (side * 13, -6), (side * 4, -10)], colour)
-        shape([(-3, -14), (-2, 8), (-1, 17), (7, 14), (2, 11), (3, -14), (0, -19)], colour)
-    elif name == "Ox":     # a head under two curved horns
-        for side in (1, -1):
-            shape([(side * 4, 4), (side * 14, 6), (side * 17, 19), (side * 21, 7), (side * 16, -2),
-                   (side * 6, -4)], colour)
-        shape([(-8, 5), (8, 5), (6, -8), (3, -17), (-3, -17), (-6, -8)], colour)
+            shape([(side * 2, -1), (side * 8, 10), (side * 21, 17), (side * 16, 7), (side * 20, 5),
+                   (side * 12, 0), (side * 15, -4), (side * 3, -6)], colour)
+        shape([(-3, -4), (-3, 9), (0, 15), (-1, 20), (5, 15), (7, 11), (3, 9), (3, -4)], colour)
+        shape([(-3, -4), (3, -4), (9, -19), (3, -13), (0, -21), (-3, -13), (-9, -19)], colour)
+    elif name == "Tortoise":  # seen from above: head, feet and a plated shell
+        for x, y in ((12, 10), (-12, 10), (12, -10), (-12, -10)):
+            shape([(x - 4, y), (x, y + 4), (x + 4, y), (x, y - 4)], colour)
+        shape([(-4, 13), (-5, 19), (0, 22), (5, 19), (4, 13)], colour)
+        shape([(0, -20), (-3, -13), (3, -13)], colour)
+        shape([(0, 15), (12, 8), (12, -8), (0, -15), (-12, -8), (-12, 8)], colour)
+        shape([(0, 7), (6, 3.5), (6, -3.5), (0, -7), (-6, -3.5), (-6, 3.5)], style["shade"], 2)
 
 
 def bey_body(name, style):
