@@ -11,12 +11,12 @@ from the rest.
 - It all shows on the bey, to both players. A faint aura appears when the gauge is nearly full and breathes once it
   is. Wind gathers on a held bey. `BeyPowerView` draws this, tuned in `BeyFeelSettings`.
 
-As the power is unleashed the beast is inked over the bey (`BeastSeal`) and breaks into cut-paper pieces. A powered
+As the power is unleashed the beast appears over the bey (`BeastSeal`) and breaks into cut-paper pieces. A powered
 bey leaves its beast's trail (`BeastTrail`): scale serpent, claw rake, flame tail or shell stones.
 
-Two sets of beast drawings are being compared: the coiled rings (`Tools/Art/seals.py`) and the earlier drawings
-(`Tools/Art/generate_art.py`). Press V, or the button at the top left, to switch (`PowerLookSwitch`). Once one is
-chosen, remove the switch and the other set.
+Looks still being compared, stepped through with V or the button at the top left (`PowerLookSwitch`): the earlier
+drawings inked on (`Tools/Art/generate_art.py`), the coiled rings inked on (`Tools/Art/seals.py`), and the rings
+appearing whole in a flash. Once one is chosen, remove what only the others use.
 
 | Beast | Power | Starting value |
 |---|---|---|

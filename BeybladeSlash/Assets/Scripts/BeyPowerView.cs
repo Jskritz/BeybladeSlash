@@ -4,7 +4,7 @@ using UnityEngine;
 //   gauge nearly full   a small, faint aura
 //   gauge fills         a bright shine, settling into a small aura that breathes
 //   held                wind gathers around the bey
-//   power unleashed     the beast is inked over the bey and shatters, and the blade shines while the
+//   power unleashed     the beast appears over the bey and shatters, and the blade shines while the
 //                       power lasts, leaving its beast's trail
 //   power ended         all of that shrinks and fades away
 public class BeyPowerView : MonoBehaviour
@@ -66,10 +66,13 @@ public class BeyPowerView : MonoBehaviour
         DrawBlade(on);
         DrawShine(on);
 
-        seal.Draw(PowerLookSwitch.ShowsRings ? design.seal : design.spirit, flareAge, color, on);
+        seal.Draw(ShownArt, IsInked, flareAge, color, on);
         // Left only while the power is really at work: the path behind it fades by itself
         trail.Draw(isPowered);
     }
+
+    private Texture2D ShownArt => PowerLookSwitch.Look == PowerLook.OldInked ? design.spirit : design.seal;
+    private static bool IsInked => PowerLookSwitch.Look != PowerLook.RingPop;
 
     private void DrawAura(bool isFull, float gauge, float charge, float on, float shrink, float breath, float dt)
     {
@@ -79,7 +82,7 @@ public class BeyPowerView : MonoBehaviour
         float soft = aura * settings.powerAuraAlpha * Mathf.Lerp(0.75f, 1f, breath);
         float light = Mathf.Max(on * settings.powerOnGlowAlpha, soft, charge * settings.powerGatherStrength);
         // The light swells for a moment as the gauge fills and as the beast is finished
-        float finished = flareAge - settings.sealDrawTime;
+        float finished = flareAge - seal.ArrivalTime(IsInked);
         float swell = Mathf.Max(Fading(fullAge, settings.powerShineTime),
                                 finished < 0f ? 0f : Fading(finished, settings.powerBurstTime));
         float size = Mathf.Lerp(settings.powerNearlySize, settings.powerAuraSize, aura);

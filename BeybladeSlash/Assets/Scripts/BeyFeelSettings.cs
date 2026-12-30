@@ -130,10 +130,11 @@ public class BeyFeelSettings : ScriptableObject
     [Min(0f)] public float powerFlareGap = 0.25f;
 
     [Header("Beast seal and trail, sizes in bey widths")]
-    [Tooltip("Seconds the seal takes to be inked, stays whole, then takes to shatter")]
-    [Min(0.01f)] public float sealDrawTime = 0.6f;
-    [Min(0f)] public float sealHoldTime = 0.35f;
-    [Min(0.01f)] public float sealShatterTime = 0.55f;
+    [Tooltip("Seconds the seal takes to be inked (or to pop in), stays whole, then takes to shatter")]
+    [Min(0.01f)] public float sealDrawTime = 0.3f;
+    [Min(0.01f)] public float sealPopTime = 0.1f;
+    [Min(0f)] public float sealHoldTime = 0.15f;
+    [Min(0.01f)] public float sealShatterTime = 0.3f;
     [Min(1f)] public float sealSize = 3.6f;
     [Range(0f, 1f)] public float sealAlpha = 0.9f;
 

@@ -38,5 +38,41 @@ MonoBehaviour:
   impactTip: 4
   flashTime: 0.14
   launchStretch: 0.3
+  powerNearlyFull: 0.85
+  powerNearlyStrength: 0.4
+  powerAuraAlpha: 0.75
+  powerAuraFlames: 0.35
+  powerNearlySize: 1.2
+  powerAuraSize: 1.35
+  powerBreathRate: 0.9
+  powerAuraFlameSpin: 0.2
+  powerAuraFadeTime: 0.3
+  powerShineTime: 0.6
+  powerShineSize: 3
+  powerGatherStrength: 0.6
+  powerWindSpin: {x: 0.8, y: 2.6}
+  powerWindSize: 2.1
+  powerOnGlowSize: 1.5
+  powerOnGlowAlpha: 0.5
+  powerPulseRate: 3.5
+  powerBladeShine: {x: 0.25, y: 0.6}
+  powerGlintRate: 2.5
+  powerGlintSize: 1
+  powerBurstTime: 0.45
+  powerFadeOutTime: 0.5
+  powerFadeOutSize: 0.45
+  powerFlareGap: 0.25
+  sealDrawTime: 0.3
+  sealPopTime: 0.1
+  sealHoldTime: 0.15
+  sealShatterTime: 0.3
+  sealSize: 3.6
+  sealAlpha: 0.9
+  beastTrailAlpha: 1
+  flameTailTime: 0.5
+  flameTailSpread: 0.23
+  flameTailWave: 0.09
+  shellStoneSpacing: 0.6
+  shellStoneTime: 1.1
   balanceStiffness: 260
   balanceDamping: 14

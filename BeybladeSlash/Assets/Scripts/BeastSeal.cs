@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// The beast's art over the bey as its power is unleashed: inked stroke by stroke, held for a
-// moment, then broken into cut-paper pieces. Sizes are in bey widths.
+// The beast's art over the bey as its power is unleashed: inked stroke by stroke or popped in
+// whole, held for a moment, then broken into cut-paper pieces. Sizes are in bey widths.
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class BeastSeal : MonoBehaviour
 {
@@ -27,17 +27,25 @@ public class BeastSeal : MonoBehaviour
         view.enabled = false;
     }
 
+    // Seconds before the drawing is all there
+    public float ArrivalTime(bool isInked) => isInked ? settings.sealDrawTime : settings.sealPopTime;
+
     // Age is the time since the power was unleashed, and strength fades the seal if it is lost
-    public void Draw(Texture2D drawing, float age, Color color, float strength)
+    public void Draw(Texture2D drawing, bool isInked, float age, Color color, float strength)
     {
         Build();
-        float breaking = (age - settings.sealDrawTime - settings.sealHoldTime) / settings.sealShatterTime;
+        float arrivalTime = ArrivalTime(isInked);
+        float breaking = (age - arrivalTime - settings.sealHoldTime) / settings.sealShatterTime;
         view.enabled = drawing != null && strength > 0f && breaking < 1f;
         if (!view.enabled)
             return;
 
         float burst = Mathf.Clamp01(breaking);
         float thrown = 1f - Mathf.Pow(1f - burst, 3f);
+        float arrived = Mathf.Clamp01(age / arrivalTime);
+        // A popped drawing flashes white as it lands
+        if (!isInked)
+            color = Color.Lerp(Color.white, color, arrived);
         color.a = settings.sealAlpha * strength * (1f - Mathf.SmoothStep(0f, 1f, burst));
 
         for (int i = 0; i < Corners; i += 3)
@@ -49,13 +57,13 @@ public class BeastSeal : MonoBehaviour
         mesh.vertices = points;
         mesh.colors = colors;
 
-        float drawn = Mathf.Clamp01(age / settings.sealDrawTime);
-        transform.localScale = Vector3.one * (settings.sealSize * Mathf.Lerp(0.85f, 1f, drawn));
+        // Ink grows into place; a popped drawing drops in from larger
+        transform.localScale = Vector3.one * (settings.sealSize * Mathf.Lerp(isInked ? 0.85f : 1.35f, 1f, arrived));
 
         view.GetPropertyBlock(block);
         block.SetTexture(MainTex, drawing);
         // Runs past 1 so that the white of the pen leaves the last strokes too
-        block.SetFloat(Progress, drawn >= 1f ? 2f : drawn * 1.12f);
+        block.SetFloat(Progress, !isInked || arrived >= 1f ? 2f : arrived * 1.12f);
         view.SetPropertyBlock(block);
     }
 
