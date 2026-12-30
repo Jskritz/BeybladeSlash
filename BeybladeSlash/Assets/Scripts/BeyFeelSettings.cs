@@ -87,15 +87,19 @@ public class BeyFeelSettings : ScriptableObject
     [Tooltip("Strength of the aura when nearly full, as a share of the full one")]
     [Range(0f, 1f)] public float powerNearlyStrength = 0.4f;
 
-    [Range(0f, 1f)] public float powerAuraAlpha = 0.5f;
-    [Range(0f, 1f)] public float powerAuraFlames = 0.3f;
-    [Min(1f)] public float powerNearlySize = 1.3f;
-    [Min(1f)] public float powerAuraSize = 1.5f;
+    [Range(0f, 1f)] public float powerAuraAlpha = 0.75f;
+    [Range(0f, 1f)] public float powerAuraFlames = 0.35f;
+    [Min(1f)] public float powerNearlySize = 1.2f;
+    [Min(1f)] public float powerAuraSize = 1.35f;
     [Tooltip("Breaths per second")]
     [Min(0f)] public float powerBreathRate = 0.9f;
     [Tooltip("Turns per second of the faint flames")]
     public float powerAuraFlameSpin = 0.2f;
     [Min(0.01f)] public float powerAuraFadeTime = 0.3f;
+
+    [Tooltip("The shine as the gauge fills: seconds it lasts and width of its sparkle")]
+    [Min(0.01f)] public float powerShineTime = 0.6f;
+    [Min(0f)] public float powerShineSize = 3f;
 
     [Header("Power unleashed, sizes in bey widths")]
     [Tooltip("How strongly the light and wind show just before a held power is unleashed")]
@@ -105,9 +109,18 @@ public class BeyFeelSettings : ScriptableObject
     public Vector2 powerWindSpin = new Vector2(0.8f, 2.6f);
     [Min(1f)] public float powerWindSize = 2.1f;
 
-    [Min(1f)] public float powerOnGlowSize = 2.2f;
-    [Min(1f)] public float powerOnFlameSize = 2.2f;
-    public float powerOnFlameSpin = 1.1f;
+    [Min(1f)] public float powerOnGlowSize = 2.4f;
+    [Range(0f, 1f)] public float powerOnGlowAlpha = 0.75f;
+    [Min(1f)] public float powerCoronaSize = 2.6f;
+    [Tooltip("Turns per second of the spikes of light")]
+    public float powerCoronaSpin = -0.35f;
+    [Tooltip("Pulses per second of an empowered bey")]
+    [Min(0f)] public float powerPulseRate = 3.5f;
+    [Tooltip("Weakest and strongest light on the blade")]
+    public Vector2 powerBladeShine = new Vector2(0.25f, 0.6f);
+    [Tooltip("Sparkles a second on the rim, and their width")]
+    [Min(0f)] public float powerGlintRate = 2.5f;
+    [Min(0f)] public float powerGlintSize = 1f;
 
     [Tooltip("The shock ring thrown out")]
     [Min(0.01f)] public float powerBurstTime = 0.45f;

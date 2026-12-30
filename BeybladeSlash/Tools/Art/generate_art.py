@@ -366,6 +366,27 @@ def spirit_tortoise(shape, both, stroke, white, shade, cut):
     shape([(-1, 86), (8, 88), (5, 82)], cut)
 
 
+def corona():
+    """Sharp spikes of light around an empowered bey, long and short by turns."""
+    def alpha(r, a):
+        out = np.zeros_like(r)
+        for count, reach, turn in ((7, 0.99, 0.0), (7, 0.78, math.pi / 7)):
+            d = np.abs(((a - turn) * count / (2 * math.pi) + 0.5) % 1.0 - 0.5) * 2   # 0 along a spike
+            edge = 0.50 + (reach - 0.50) * np.clip(1 - d / 0.45, 0, 1) ** 2.2
+            out = np.maximum(out, np.clip((edge - r) / 0.025, 0, 1) * np.clip((reach - r) / (reach - 0.45), 0, 1) ** 0.7)
+        return out * np.clip((r - 0.30) / 0.2, 0, 1)
+    return radial(BEY, alpha)
+
+
+def glint():
+    """A four pointed sparkle with a hot centre."""
+    def alpha(r, a):
+        x, y = np.abs(r * np.cos(a)), np.abs(r * np.sin(a))
+        star = np.clip((1 - (x ** 0.45 + y ** 0.45) ** (1 / 0.45)) * 2.2, 0, 1)
+        return np.maximum(star, np.exp(-(r / 0.16) ** 2))
+    return radial(BEY, alpha)
+
+
 def gloss():
     """Fixed light from the top left. It does not turn with the bey, which sells the spin."""
     def alpha(r, a):
@@ -654,6 +675,8 @@ def main():
     save(wind(), ART / "Beys" / "Wind.png")
     save(glow(), ART / "Beys" / "Glow.png")
     save(burst(), ART / "Beys" / "Burst.png")
+    save(corona(), ART / "Beys" / "Corona.png")
+    save(glint(), ART / "Beys" / "Glint.png")
     save(gloss(), ART / "Beys" / "Gloss.png")
     save(shadow(), ART / "Beys" / "Shadow.png")
     save(ember(), ART / "Beys" / "Ember.png")
