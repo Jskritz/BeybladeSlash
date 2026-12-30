@@ -21,9 +21,13 @@ public class SoundSettings : ScriptableObject
     [Min(1f)] public float wallFullSpeed = 20f;
     [Range(0f, 1f)] public float wallQuietest = 0.3f;
 
-    [Header("Floor scratching while a bey is held")]
+    [Header("Floor scratching while a bey is held (X when grabbed, Y at a full pull)")]
     public AudioClip scratch;
-    [Range(0f, 1f)] public float scratchVolume = 0.15f;
+    [Tooltip("Harsher layer that fades in as the pull grows")]
+    public AudioClip scratchHard;
+    public Vector2 scratchVolume = new Vector2(0.12f, 0.4f);
+    [Tooltip("Playback speed, which also speeds up the pulses in the scraping")]
+    public Vector2 scratchPitch = new Vector2(0.7f, 1.6f);
     [Tooltip("Seconds to fade in on a grab and out on a release")]
     [Min(0.01f)] public float scratchFade = 0.06f;
 
