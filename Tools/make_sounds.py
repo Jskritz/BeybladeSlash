@@ -50,16 +50,48 @@ def chop(angle, depth):
     return 1 - depth + depth * (0.5 + 0.5 * np.cos(angle)) ** 3
 
 
-def clash(rng, pitch=1900, spin=34, length=0.5):
-    """A hard strike, then both beys screeching against each other as they spin."""
+def blow(rng, pitch, length=0.4):
+    """One metal edge catching the other: a snap followed by a short ring."""
     t = times(length)
-    fall = np.exp(-t / length)
-    grind = 0.8 * screech(rng, len(t), pitch * (0.8 + 0.2 * fall)) + 0.7 * noise(rng, len(t), 2500, 8000)
-    grind *= chop(phase(spin * (0.5 + 0.5 * fall)), 0.75) * np.minimum(1, (length - t) / (0.6 * length))
-    strike = noise(rng, len(t), 1200, 10000) * np.exp(-t / 0.012)
-    thump = np.sin(phase(70 + 90 * np.exp(-t / 0.04))) * np.exp(-t / 0.05)
-    mix = 1.5 * strike + 1.0 * thump + 0.9 * grind
-    return fade_edges(np.tanh(2.2 * mix / np.abs(mix).max() * 1.5), release=0.04)
+    ring = sum(level * np.sin(2 * np.pi * pitch * ratio * t) * np.exp(-t / (0.09 / ratio))
+               for ratio, level in [(1.0, 1.0), (1.53, 0.7), (2.21, 0.6), (3.37, 0.4)])
+    snap = noise(rng, len(t), 1500, 9000) * np.exp(-t / 0.009)
+    return fade_edges(0.5 * ring + 1.2 * snap)
+
+
+def add_trail(rng, samples, seconds, level):
+    """The sound echoing away after it stops."""
+    t = times(seconds)
+    echo = noise(rng, len(t), 700, 6000) * np.exp(-t / (seconds / 5))
+    count = len(samples) + len(t)
+    wet = np.fft.irfft(np.fft.rfft(samples, count) * np.fft.rfft(echo, count), count)
+    dry = np.pad(samples, (0, len(t)))
+    return dry + level * wet * np.abs(dry).max() / np.abs(wet).max()
+
+
+def clash(rng, struggle=0.6):
+    """Two beys locked together for a moment: steady grinding, with blows traded at uneven times."""
+    t = times(struggle + 0.15)
+    # The grind holds its strength, so that the blows sit on one struggle instead of bouncing apart
+    hold = np.minimum(1, (t[-1] - t) / 0.25)
+    grind = 0.8 * noise(rng, len(t), 1800, 7000) + 0.35 * screech(rng, len(t), 1700, roughness=0.06)
+    grind *= hold * (0.85 + 0.15 * noise(rng, len(t), 5, 20))
+    mix = 0.55 * grind
+
+    # A heavy opening hit, then quicker ones of different weight
+    start = 0.0
+    strength = 1.0
+    while start < struggle:
+        hit = blow(rng, rng.uniform(900, 2300))
+        first = int(RATE * start)
+        hit = hit[:len(mix) - first]
+        mix[first:first + len(hit)] += strength * hit
+        start += rng.uniform(0.04, 0.13)
+        strength = rng.uniform(0.35, 0.9)
+    mix[:len(t)] += 1.2 * np.sin(phase(70 + 90 * np.exp(-t / 0.04))) * np.exp(-t / 0.07)
+
+    mix = np.tanh(2.0 * mix / np.abs(mix).max() * 1.5)
+    return fade_edges(add_trail(rng, mix, 0.6, 0.35), release=0.15)
 
 
 def wall(rng):
@@ -110,8 +142,10 @@ def save(name, samples, peak=0.9):
 
 if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    rng = np.random.default_rng(7)  # the same sounds on every run
-    save("clash", clash(rng))
+    # The same sounds on every run. Each seed is fixed to the take that was picked by ear.
+    save("clash", clash(np.random.default_rng(11)))
+    rng = np.random.default_rng(7)
+    rng.standard_normal(6 * len(times(0.5)))  # this take of the three below starts here
     save("wall", wall(rng))
     save("scratch", scratch(rng))
     save("scratch_hard", scratch_hard(rng))

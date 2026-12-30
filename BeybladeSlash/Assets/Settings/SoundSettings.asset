@@ -24,6 +24,6 @@ MonoBehaviour:
   scratch: {fileID: 8300000, guid: cabc210b41663c5499cac21327d6b3af, type: 3}
   scratchHard: {fileID: 8300000, guid: 9c848bf75b86ae848aa2bb25eac47695, type: 3}
   scratchVolume: {x: 0.12, y: 0.4}
-  scratchPitch: {x: 0.7, y: 1.6}
+  scratchPitch: {x: 0.7, y: 1.25}
   scratchFade: 0.06
   pitchJitter: 0.06

@@ -27,7 +27,7 @@ public class SoundSettings : ScriptableObject
     public AudioClip scratchHard;
     public Vector2 scratchVolume = new Vector2(0.12f, 0.4f);
     [Tooltip("Playback speed, which also speeds up the pulses in the scraping")]
-    public Vector2 scratchPitch = new Vector2(0.7f, 1.6f);
+    public Vector2 scratchPitch = new Vector2(0.7f, 1.25f);
     [Tooltip("Seconds to fade in on a grab and out on a release")]
     [Min(0.01f)] public float scratchFade = 0.06f;
 
