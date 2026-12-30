@@ -14,7 +14,7 @@ public class SnapshotPlayback
     private double clock;
 
     // Seconds shown behind the newest snapshot
-    public double Delay { get; set; } = 0.1;
+    public double Delay { get; set; } = 0.05;
 
     // The host time currently being shown
     public double Clock => clock;

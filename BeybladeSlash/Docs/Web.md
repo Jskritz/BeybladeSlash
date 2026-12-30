@@ -39,6 +39,6 @@ The server is for testing on your own network. It serves only `Builds/Web`.
 
 ## Comparing the playback delay
 
-The device that joins draws the match 0.1 s behind what it has received, to even out uneven arrival. To compare,
+The device that joins draws the match 0.05 s behind what it has received, to even out uneven arrival. To compare,
 open its page with `?delay=0` at the end of the address (or another number of seconds). The host is not affected.
-This is a test switch: remove it once the delay is settled.
+This is a test switch: remove it once the delay is settled (to be reviewed with the beast animations in).

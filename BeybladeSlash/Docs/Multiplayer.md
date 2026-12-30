@@ -17,7 +17,7 @@ Two players, one of them hosting. Netcode for GameObjects, connected through Uni
 |---|---|---|
 | Physics, damage, clock, result | runs them | shows what the host sends |
 | Own bey | `DraggableLauncher` calls `BeyLauncher` | `DraggableLauncher` sends grab and release to the host |
-| Drawing | local simulation | about 0.1 s behind the newest snapshot, to stay smooth |
+| Drawing | local simulation | about 0.05 s behind the newest snapshot, to stay smooth |
 
 - The host checks every command: a bey can only be grabbed below the speed threshold, and only by its owner.
 - A hit from the other bey cancels a hold. A release still launches, on top of the movement from the hit, if the
