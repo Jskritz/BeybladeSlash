@@ -18,6 +18,9 @@ Looks still being compared, stepped through with V or the button at the top left
 drawings (`Tools/Art/generate_art.py`) or the coiled rings (`Tools/Art/seals.py`), each either inked on or appearing
 whole in a flash. Once one is chosen, remove what only the others use.
 
+**Testing value, put back before merging:** `powerChargeDistance` in `BeastRoster.asset` is 2, so one launch fills the
+gauge. The real value is 40.
+
 | Beast | Power | Starting value |
 |---|---|---|
 | Dragon | Launches faster | 115% launch speed |
