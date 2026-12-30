@@ -263,8 +263,9 @@ def spirit(name):
         shape(points, fill)
         shape([(-x, y) for x, y in points], fill)
 
-    def stroke(points, start, end, fill=white):
-        """A line that tapers from one width to the other along a smooth curve through the points."""
+    def stroke(points, start, end, fill=white, swell=1.0):
+        """A line that tapers from one width to the other along a smooth curve through the points.
+        A swell below 1 widens it sooner after the start."""
         pad = [points[0]] + points + [points[-1]]
         path = []
         for i in range(1, len(pad) - 2):
@@ -276,7 +277,7 @@ def spirit(name):
                                          + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t ** 3) for j in (0, 1)))
         path.append(points[-1])
         for i, p in enumerate(path):
-            w = (start + (end - start) * i / (len(path) - 1)) * SPIRIT * SS / 400
+            w = (start + (end - start) * (i / (len(path) - 1)) ** swell) * SPIRIT * SS / 400
             x, y = at(*p)
             d.ellipse([x - w, y - w, x + w, y + w], fill=fill)
         if fill != cut:
@@ -291,7 +292,7 @@ def spirit_dragon(shape, both, stroke, white, shade, cut):
     """A serpent coiling up out of the bey, horned head to the front."""
     body = [(-16, -92), (34, -82), (66, -54), (50, -20), (-6, -14), (-58, -4), (-70, 30), (-46, 58),
             (-10, 58), (10, 40)]
-    stroke(body, 2, 27)
+    stroke(body, 1, 27, swell=0.55)  # thick well down into the tail
     stroke(body[2:], 3, 4, cut)  # a seam along the belly
     for i, (x, y, dx, dy) in enumerate([(56, -63, 16, -10), (54, -28, 14, 10), (18, -10, 0, 18),
                                         (-30, -2, -4, 17), (-68, 12, -18, 2), (-66, 46, -15, 12),
@@ -351,7 +352,21 @@ def spirit_bird(shape, both, stroke, white, shade, cut):
 
 
 def spirit_tortoise(shape, both, stroke, white, shade, cut):
-    """The Black Tortoise seen head on, with its snake wound over the shell."""
+    """The Black Tortoise seen head on."""
+    def raised(points):  # sits the tortoise in the middle of the picture
+        return [(x * 1.1, (y + 19) * 1.1) for x, y in points]
+
+    flat_shape, flat_both, flat_stroke = shape, both, stroke
+
+    def shape(points, fill=white):
+        flat_shape(raised(points), fill)
+
+    def both(points, fill=white):
+        flat_both(raised(points), fill)
+
+    def stroke(points, start, end, fill=white):
+        flat_stroke(raised(points), start * 1.1, end * 1.1, fill)
+
     dome = [(-76, -28), (-68, 4), (-48, 28), (-18, 42), (18, 42), (48, 28), (68, 4), (76, -28)]
     shape(dome + [(60, -40), (-60, -40)])
     for points in ([(-20, 24), (20, 24), (34, -2), (20, -28), (-20, -28), (-34, -2)],):
@@ -365,11 +380,9 @@ def spirit_tortoise(shape, both, stroke, white, shade, cut):
     shape([(-22, -42), (22, -42), (26, -62), (14, -80), (-14, -80), (-26, -62)])         # head
     both([(6, -56), (19, -52), (14, -63)], cut)
     stroke([(-15, -71), (0, -68), (15, -71)], 2.5, 2.5, cut)
-    snake = [(-92, -58), (-84, -12), (-62, 26), (-26, 30), (6, 50), (44, 54), (60, 74), (38, 90), (12, 80)]
-    stroke(snake, 19, 19, cut)
-    stroke(snake, 1, 13)
-    shape([(18, 88), (2, 96), (-22, 84), (-8, 80), (-20, 70), (4, 68), (18, 74)])
-    shape([(-1, 86), (8, 88), (5, 82)], cut)
+    both([(8, 40), (20, 62), (34, 36)])                          # ridge spikes along the shell
+    both([(38, 34), (56, 46), (54, 18)])
+    shape([(-9, 42), (0, 72), (9, 42)])
 
 
 def glint():
