@@ -15,6 +15,8 @@ public class GameSounds : MonoBehaviour
     private DraggableLauncher[] launchers;
     private float scratchLevel; // 0 silent to 1 fully faded in
     private float charge;
+    private float? clashSpeed;  // of a clash that happened this frame
+    private float clashDamage;  // the most either bey lost this frame
 
     private void Awake()
     {
@@ -25,23 +27,39 @@ public class GameSounds : MonoBehaviour
         launchers = match.Beys.Select(bey => bey.GetComponent<DraggableLauncher>()).ToArray();
     }
 
-    // Both events are also raised on a device that joined a match, so it hears the same hits
+    // These events are also raised on a device that joined a match, so it hears the same hits
     private void OnEnable()
     {
-        ExplosionBounce.Clashed += PlayClash;
+        ExplosionBounce.Clashed += NoteClash;
+        CharacterStatus.DurabilityLost += NoteDamage;
         ExplosionBounce.WallHit += PlayWallHit;
     }
 
     private void OnDisable()
     {
-        ExplosionBounce.Clashed -= PlayClash;
+        ExplosionBounce.Clashed -= NoteClash;
+        CharacterStatus.DurabilityLost -= NoteDamage;
         ExplosionBounce.WallHit -= PlayWallHit;
     }
 
-    private void PlayClash(Vector2 point, Vector2 normal, float impactSpeed)
+    private void NoteClash(Vector2 point, Vector2 normal, float impactSpeed) => clashSpeed = impactSpeed;
+
+    private void NoteDamage(CharacterStatus bey, float loss) => clashDamage = Mathf.Max(clashDamage, loss);
+
+    // A clash and its damage are reported separately, in either order, so the sound waits for both
+    private void LateUpdate()
+    {
+        if (clashSpeed is float speed)
+            PlayClash(speed);
+
+        clashSpeed = null;
+        clashDamage = 0f;
+    }
+
+    private void PlayClash(float impactSpeed)
     {
         float strength = Mathf.Clamp01(impactSpeed / settings.clashFullSpeed);
-        AudioClip clip = impactSpeed < settings.clashLightSpeed ? settings.clashLight : settings.clash;
+        AudioClip clip = clashDamage > settings.clashLightMaxDamage ? settings.clash : settings.clashLight;
         PlayHit(clashSource, clip, settings.clashVolume * Mathf.Lerp(settings.clashQuietest, 1f, strength));
     }
 

@@ -113,8 +113,8 @@ TONES = [
 ]
 
 
-def shaped(samples, t):
-    """Gives a texture the measured balance of frequencies at every moment."""
+def shaped(samples, t, pace):
+    """Gives a texture the measured balance of frequencies at every moment, played through at pace."""
     size, hop = 2048, 512
     window = np.hanning(size)
     frequency = np.fft.rfftfreq(size, 1 / RATE)
@@ -125,7 +125,7 @@ def shaped(samples, t):
     out = np.zeros(len(padded))
     for first in range(0, len(padded) - size, hop):
         spectrum = np.fft.rfft(padded[first:first + size] * window)
-        now = (first - size / 2) / RATE
+        now = (first - size / 2) / RATE * pace
         gains = []
         for band, inside in enumerate(members):
             target = 10 ** (np.interp(now, moments, [row[band + 2] for row in SHAPE]) / 10)
@@ -135,12 +135,13 @@ def shaped(samples, t):
     out = out[size:size + len(t)]
     # Follow the measured loudness exactly
     power = np.sqrt(np.convolve(out ** 2, np.ones(size) / size, "same")) + 1e-9
-    return out / power * np.interp(t, moments, [row[1] for row in SHAPE])
+    return out / power * np.interp(t * pace, moments, [row[1] for row in SHAPE])
 
 
-def clash(rng):
+def clash(rng, seconds=0.7):
     """Both beys grinding against each other: a quick swell, a long harsh scrape and a fade."""
-    t = times(SHAPE[-1][0])
+    t = times(seconds)
+    pace = SHAPE[-1][0] / seconds  # squeezes the measured shape into a shorter clash
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
         texture = np.zeros(len(t))
@@ -149,17 +150,17 @@ def clash(rng):
             texture += steady(rng, recording(path, speed), len(t))
     # A little noise fills the bands the recordings barely reach
     texture += 0.5 * noise(rng, len(t), 60, 14000)
-    mix = shaped(texture, t)
+    mix = shaped(texture, t, pace)
     screeching = np.zeros(len(t))
     for moments, pitches in TONES:
         tremble = 1 + 0.03 * noise(rng, len(t), 30, 120)
-        screeching += np.sin(phase(np.interp(t, moments, pitches) * tremble))
-    mix += 0.25 * screeching * np.interp(t, [row[0] for row in SHAPE], [row[1] for row in SHAPE])
+        screeching += np.sin(phase(np.interp(t * pace, moments, pitches) * tremble))
+    mix += 0.25 * screeching * np.interp(t * pace, [row[0] for row in SHAPE], [row[1] for row in SHAPE])
     return fade_edges(np.tanh(1.8 * mix / np.abs(mix).max()), attack=0.008, release=0.08)
 
 
 def clink(rng):
-    """Two metal edges only just touching, for slow hits."""
+    """Two metal edges only just touching, for hits that do little or no damage."""
     t = times(0.1)
     # Frequencies that aren't multiples of each other sound like struck metal
     ring = sum(level * np.sin(2 * np.pi * frequency * t) * np.exp(-t / decay)
