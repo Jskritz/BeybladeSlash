@@ -97,7 +97,7 @@ def steady(rng, samples, count):
     return out[:count] / np.abs(out[:count]).max()
 
 
-def clash(seconds=0.75):
+def clash(seconds=0.6):
     """A hit, then both beys scraping against each other, getting duller as it dies away."""
     t = times(seconds)
     with tempfile.TemporaryDirectory() as folder:
@@ -105,9 +105,9 @@ def clash(seconds=0.75):
         scrapes = []
         for number, speed in [(2, 2.3), (5, 1.7), (7, 2.8)]:
             path = download(work, "scrapes.zip", f"scrape-{number}.wav")
-            scrapes.append(steady(np.random.default_rng(4), recording(path, speed), len(t)))
+            scrapes.append(steady(np.random.default_rng(4), recording(path, speed * 1.12), len(t)))
         path = download(work, "sword_clash_-_starninjas_0.zip", "sword_clash.6.ogg")
-        hit = recording(path, 1.0)[:int(0.18 * RATE)]
+        hit = recording(path, 1.12)[:int(0.18 * RATE)]
     # A short rise takes the edge off the strike
     hit = fade_edges(hit * np.linspace(1, 0, len(hit)) ** 2, attack=0.012)
     grind = sum(scrapes)
@@ -115,7 +115,7 @@ def clash(seconds=0.75):
     grind[:len(hit)] += 0.45 * hit
     # The top end closes over the clip, so that it doesn't finish on a high note
     close = np.clip(t / (0.7 * seconds), 0, 1)
-    mix = band(grind, 150, 6500) * (1 - close) + band(grind, 150, 2500) * close
+    mix = band(grind, 170, 7000) * (1 - close) + band(grind, 170, 2800) * close
     # Held back at first, so that the opening doesn't jump out over the scrape
     swell = np.interp(t, [0, 0.2], [0.55, 1])
     return fade_edges(np.tanh(2.2 * mix / np.abs(mix).max()) * swell, attack=0.008, release=0.05)
@@ -126,8 +126,8 @@ def clink(rng):
     t = times(0.1)
     # Frequencies that aren't multiples of each other sound like struck metal
     ring = sum(level * np.sin(2 * np.pi * frequency * t) * np.exp(-t / decay)
-               for frequency, decay, level in [(1100, 0.022, 1.0), (1730, 0.016, 0.6), (2620, 0.010, 0.3)])
-    tick = noise(rng, len(t), 1000, 4500) * np.exp(-t / 0.004)
+               for frequency, decay, level in [(1900, 0.022, 1.0), (2990, 0.016, 0.6), (4520, 0.010, 0.3)])
+    tick = noise(rng, len(t), 1800, 6500) * np.exp(-t / 0.004)
     mix = ring + 0.7 * tick
     return fade_edges(mix / np.abs(mix).max(), release=0.02)
 
