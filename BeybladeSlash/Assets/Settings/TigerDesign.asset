@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7082cac5d56843d4aac9bb31a3c4f622, type: 3}
+  m_Name: TigerDesign
+  m_EditorClassIdentifier: Assembly-CSharp::BeyDesign
+  body: {fileID: 21300000, guid: 259080d298ee54889b590809c5847365, type: 3}
+  blur: {fileID: 21300000, guid: 8bcb54fd894451d2b8e7047d8f42cb94, type: 3}
+  flash: {fileID: 21300000, guid: adb01a778910503e92e846419363504a, type: 3}
+  spirit: {fileID: 2800000, guid: 2106778c053a5319ae1df20e208f31a7, type: 3}
+  seal: {fileID: 2800000, guid: 7f31b84891d85da28b9a29bc6f8bf8a5, type: 3}
+  trailStyle: 1
+  energyColor: {r: 1, g: 0.82, b: 0.3, a: 1}
+  powerSound: {fileID: 8300000, guid: ac82e273c5904ad5bb5a428fe09c427a, type: 3}

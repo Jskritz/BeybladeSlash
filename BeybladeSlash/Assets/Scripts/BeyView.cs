@@ -22,6 +22,7 @@ public class BeyView : MonoBehaviour
     [SerializeField] private SpriteRenderer streaks;
     [SerializeField] private TrailRenderer trail;
     [SerializeField] private SpriteRenderer[] sparks;
+    [SerializeField] private BeyPowerView powerView;
 
     private const float SparkLife = 0.18f;
     private const float MaxStep = 1f / 60f; // keeps the balance spring stable on slow frames
@@ -46,9 +47,7 @@ public class BeyView : MonoBehaviour
 
     private void Awake()
     {
-        body.sprite = design.body;
-        blur.sprite = design.blur;
-        flash.sprite = design.flash;
+        SetDesign(design);
 
         sparkVelocity = new Vector2[sparks.Length];
         sparkLeft = new float[sparks.Length];
@@ -57,12 +56,21 @@ public class BeyView : MonoBehaviour
 
         trail.widthMultiplier = transform.lossyScale.x * 0.7f;
         trail.time = settings.trailTime;
-        trail.startColor = WithAlpha(design.energyColor, 0.6f);
-        trail.endColor = WithAlpha(design.energyColor, 0f);
         trail.emitting = false;
     }
 
     public BeyDesign Design => design;
+
+    public void SetDesign(BeyDesign next)
+    {
+        design = next;
+        body.sprite = design.body;
+        blur.sprite = design.blur;
+        flash.sprite = design.flash;
+        trail.startColor = WithAlpha(design.energyColor, 0.6f);
+        trail.endColor = WithAlpha(design.energyColor, 0f);
+        powerView.Dress(design);
+    }
 
     public void Apply(in BeyMotion latest) => motion = latest;
 
@@ -111,6 +119,7 @@ public class BeyView : MonoBehaviour
         UpdateSquash(spinDt);
         UpdateEffects(dt, speed, charge);
         UpdateSparks(dt, charge);
+        powerView.Draw(motion.powerGauge, motion.powerCharge, motion.isPowered, dt);
     }
 
     private void UpdateSpin(float dt, float speed, float charge)
@@ -178,7 +187,7 @@ public class BeyView : MonoBehaviour
         float blurred = Mathf.InverseLerp(settings.blurStartSpin, settings.fastSpin, spin);
         spinner.localRotation = Quaternion.Euler(0f, 0f, spinAngle);
         blur.color = new Color(1f, 1f, 1f, blurred);
-        body.color = new Color(1f, 1f, 1f, 1f - 0.45f * blurred);
+        body.color = new Color(1f, 1f, 1f, Mathf.Lerp(1f, settings.sharpBodyInBlur, blurred));
 
         streaks.transform.localRotation = Quaternion.Euler(0f, 0f, streakAngle);
         streaks.color = WithAlpha(Color.Lerp(design.energyColor, Color.white, 0.6f), blurred * settings.streakAlpha);

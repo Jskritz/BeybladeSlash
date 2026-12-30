@@ -6,7 +6,7 @@ using UnityEngine;
 // unevenly. Events wait for the same moment, so that sparks appear where the beys are drawn.
 public class SnapshotPlayback
 {
-    private const double Delay = 0.1;    // seconds behind the newest snapshot
+    private const double Delay = 0.05;   // seconds behind the newest snapshot
     private const double MaxDrift = 0.5; // further off than this, jump instead of catching up
     private const float CatchUpRate = 2f;
 

@@ -14,6 +14,7 @@ public class BeyViewDriver : MonoBehaviour
     private DraggableLauncher input;
     private BeyLauncher launcher;
     private BeyDamageVisual damage;
+    private BeyPower power;
     private Vector2 velocity;
     private Vector2 lastPosition;
 
@@ -23,6 +24,9 @@ public class BeyViewDriver : MonoBehaviour
 
     // Set on a joined device, where the physics that pauses a bey isn't running
     public bool RemoteFrozen { get; set; }
+    public float RemotePowerGauge { get; set; }
+    public float RemotePowerCharge { get; set; }
+    public bool RemotePowered { get; set; }
 
     private bool IsRemote => body.bodyType != RigidbodyType2D.Dynamic;
 
@@ -32,6 +36,7 @@ public class BeyViewDriver : MonoBehaviour
         input = GetComponent<DraggableLauncher>();
         launcher = GetComponent<BeyLauncher>();
         damage = GetComponent<BeyDamageVisual>();
+        power = GetComponent<BeyPower>();
         lastPosition = transform.position;
     }
 
@@ -67,7 +72,10 @@ public class BeyViewDriver : MonoBehaviour
             isAiming = input.isDragging,
             aimDirection = input.AimDirection,
             charge = input.Charge,
-            spinFactor = damage.SpinFactor
+            spinFactor = damage.SpinFactor,
+            powerGauge = IsRemote ? RemotePowerGauge : power.Gauge,
+            powerCharge = IsRemote ? RemotePowerCharge : launcher.PowerCharge,
+            isPowered = IsRemote ? RemotePowered : power.IsActive
         });
     }
 

@@ -3,12 +3,25 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+// The moments of the win window that can be heard
+public enum MatchEndCue
+{
+    Finish,   // the match has just been decided
+    Shutters, // the arena has been cut away
+    Winner,   // the winner lands on the podium
+    Draw,     // the tumbleweed sets off
+    Bounce    // the tumbleweed touches something
+}
+
 // The win window. The arena is cut off behind two closing shutters, the winning bey is carried
 // to a podium, and only the result and the rematch button are left. A draw has no winner to
 // show, so a tumbleweed rolls past the empty podium. It only reads the match, so it plays the
 // same on every device.
 public class MatchEndScreen : MonoBehaviour
 {
+    // Raised as the window plays, with how hard it hits from 0 to 1
+    public static event System.Action<MatchEndCue, float> Cued;
+
     [SerializeField] private GameManager match;
     [SerializeField] private RectTransform panel;
     [SerializeField] private Button rematchButton;
@@ -82,7 +95,13 @@ public class MatchEndScreen : MonoBehaviour
         rematchButton.onClick.RemoveListener(match.RequestRematch);
     }
 
-    private void Show(MatchState state) => StartCoroutine(Reveal(state));
+    private void Show(MatchState state)
+    {
+        Cue(MatchEndCue.Finish);
+        StartCoroutine(Reveal(state));
+    }
+
+    private static void Cue(MatchEndCue cue, float strength = 1f) => Cued?.Invoke(cue, strength);
 
     private IEnumerator Reveal(MatchState state)
     {
@@ -96,6 +115,7 @@ public class MatchEndScreen : MonoBehaviour
         panel.gameObject.SetActive(true);
 
         yield return CloseShutters(winner);
+        Cue(MatchEndCue.Shutters);
 
         if (won)
             yield return Carry();
@@ -201,6 +221,7 @@ public class MatchEndScreen : MonoBehaviour
     // A squash, a ring thrown out and the lights coming up
     private IEnumerator Land()
     {
+        Cue(MatchEndCue.Winner);
         landingRing.enabled = true;
         rays.enabled = true;
         Color ring = landingRing.color;
@@ -221,6 +242,7 @@ public class MatchEndScreen : MonoBehaviour
     // the podium it is thrown up about as high as the podium stands.
     private IEnumerator Tumble()
     {
+        Cue(MatchEndCue.Draw);
         tumbleweed.gameObject.SetActive(true);
         float ground = tumbleweed.anchoredPosition.y;
         float radius = tumbleweed.rect.width * 0.5f;
@@ -229,6 +251,8 @@ public class MatchEndScreen : MonoBehaviour
 
         // Starts and ends just out of sight, however wide the screen is
         float edge = panel.rect.width * 0.5f + radius * 1.3f;
+
+        float lastSinceTouch = 0f; // it drops back to near 0 on every new touch
 
         for (float across = -edge; across < edge; across += TumbleSpeed * Time.deltaTime)
         {
@@ -266,6 +290,11 @@ public class MatchEndScreen : MonoBehaviour
                 sinceTouch = before ? hop.x - along : along;
                 force = Mathf.Min(0.18f, (before ? hop.y : previous) * 0.004f);
             }
+
+            // Only touches that can be seen are heard
+            if (sinceTouch < lastSinceTouch && Mathf.Abs(across) < panel.rect.width * 0.5f)
+                Cue(MatchEndCue.Bounce, Mathf.InverseLerp(0f, 0.24f, force));
+            lastSinceTouch = sinceTouch;
 
             float wave = force * Mathf.Exp(-sinceTouch / 30f) * Mathf.Cos(sinceTouch / 17f);
             // Flattens against the podium's side on the bump, and against the floor on a landing

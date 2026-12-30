@@ -2,19 +2,10 @@ using UnityEngine;
 
 public class CharacterStatus : MonoBehaviour
 {
-    [SerializeField, Tooltip("Special power gauge")]
-    private float specialPowerGauge = 0f;
-
     [SerializeField, Tooltip("Durability")]
     private float durability = 100f;
 
-    [SerializeField, Tooltip("Beyblade type")]
-    private BeybladeType beybladeType = BeybladeType.Balance;
-
-    // Properties to access private fields if needed
-    public float SpecialPowerGauge { get => specialPowerGauge; set => specialPowerGauge = value; }
     public float Durability { get => durability; }
-    public BeybladeType BeybladeTypeValue { get => beybladeType; }
 
     // How much of the starting durability is left, from 0 to 1
     public float DurabilityShare => maxDurability > 0f ? durability / maxDurability : 0f;
@@ -47,7 +38,6 @@ public class CharacterStatus : MonoBehaviour
         durability -= loss;
         durability = Mathf.Max(0f, durability);
 
-        Debug.Log($"{name} takes {loss:0.0} damage");
         DurabilityLost?.Invoke(this, loss);
     }
 }

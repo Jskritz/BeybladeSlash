@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 // Joins the scene's match to the other player. The host runs the physics, damage and match rules.
 // The other device sends grab and release commands and shows what the host sends back.
 // Without a connection this does nothing, and both beys are played on this device.
-// The match begins once both players are in the scene.
+// The beasts are picked once both players are in the scene, and then each device counts down to the start.
 public class NetworkMatch : NetworkBehaviour
 {
     private const int HostSlot = 0;
@@ -39,6 +39,7 @@ public class NetworkMatch : NetworkBehaviour
         ExplosionBounce.Clashed -= SendClash;
         ExplosionBounce.WallHit -= SendWallHit;
         match.MatchEnded -= SendMatchEnd;
+        GameManager.DraftChanged -= SendDraft;
         unsubscribeViews?.Invoke();
         unsubscribeViews = null;
         // The beys can be destroyed first when the game is closing
@@ -59,7 +60,6 @@ public class NetworkMatch : NetworkBehaviour
             return;
 
         isLive = true;
-        match.Begin(HostSlot);
 
         CharacterStatus.DurabilityLost += SendDamage;
         ExplosionBounce.Clashed += SendClash;
@@ -68,7 +68,8 @@ public class NetworkMatch : NetworkBehaviour
         for (int i = 0; i < match.Beys.Count; i++)
             SendViewEvents(i);
         Launcher(GuestSlot).HeldBeyHit += SendHeldBeyHit;
-        BeginRpc();
+        GameManager.DraftChanged += SendDraft;
+        match.OpenDraft(slot => slot == HostSlot);
     }
 
     private void Rematch()
@@ -82,9 +83,19 @@ public class NetworkMatch : NetworkBehaviour
     private void RematchRpc() => Rematch();
 
     [Rpc(SendTo.Server)]
+    private void PickRpc(int beast)
+    {
+        if (isLive)
+            match.Pick(GuestSlot, beast);
+    }
+
+    private void SendDraft(GameManager changed) =>
+        DraftRpc(changed.Draft.firstSlot, changed.Draft.firstPick, changed.Draft.secondPick);
+
+    [Rpc(SendTo.Server)]
     private void GrabRpc()
     {
-        if (isLive && !Launcher(GuestSlot).TryGrab())
+        if (isLive && !(match.IsRunning && Launcher(GuestSlot).TryGrab()))
             GrabRefusedRpc();
     }
 
@@ -109,7 +120,10 @@ public class NetworkMatch : NetworkBehaviour
                 position = bey.position,
                 angle = bey.eulerAngles.z,
                 canGrab = Launcher(i).CanGrab,
-                frozen = !match.Beys[i].GetComponent<Rigidbody2D>().simulated
+                frozen = !match.Beys[i].GetComponent<Rigidbody2D>().simulated,
+                powerGauge = match.Beys[i].GetComponent<BeyPower>().Gauge,
+                powerCharge = Launcher(i).PowerCharge,
+                powered = match.Beys[i].GetComponent<BeyPower>().IsActive
             };
         }
 
@@ -167,6 +181,7 @@ public class NetworkMatch : NetworkBehaviour
     {
         match.IsRemote = true;
         match.RematchOverride = () => RematchRpc();
+        match.PickOverride = beast => PickRpc(beast);
 
         // Kinematic beys don't collide, but can still be pointed at
         for (int i = 0; i < match.Beys.Count; i++)
@@ -182,11 +197,14 @@ public class NetworkMatch : NetworkBehaviour
     }
 
     [Rpc(SendTo.NotServer)]
-    private void BeginRpc()
-    {
-        isLive = true;
-        match.Begin(GuestSlot);
-    }
+    private void DraftRpc(int firstSlot, int firstPick, int secondPick) =>
+        match.ShowDraft(new BeastDraft { firstSlot = firstSlot, firstPick = firstPick, secondPick = secondPick },
+            slot => slot == GuestSlot, TravelTime);
+
+    // Seconds a message from the host takes to get here. Taking it off the countdown makes both devices
+    // start at the same moment.
+    private float TravelTime =>
+        NetworkManager.NetworkConfig.NetworkTransport.GetCurrentRtt(NetworkManager.ServerClientId) / 2000f;
 
     [Rpc(SendTo.NotServer)]
     private void GrabRefusedRpc() => match.Beys[GuestSlot].GetComponent<DraggableLauncher>().CancelAim();
@@ -238,6 +256,9 @@ public class NetworkMatch : NetworkBehaviour
             bey.SetPositionAndRotation(new Vector3(position.x, position.y, bey.position.z),
                 Quaternion.Euler(0f, 0f, Mathf.LerpAngle(from.beys[i].angle, to.beys[i].angle, blend)));
             View(i).RemoteFrozen = from.beys[i].frozen;
+            View(i).RemotePowerGauge = from.beys[i].powerGauge;
+            View(i).RemotePowerCharge = from.beys[i].powerCharge;
+            View(i).RemotePowered = from.beys[i].powered;
         }
         shown = from.beys;
 
