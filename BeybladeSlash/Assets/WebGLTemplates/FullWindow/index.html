@@ -42,7 +42,7 @@
       background: #ffee22;
     }
 
-    #turn-phone {
+    #cover {
       display: none;
       position: fixed;
       inset: 0;
@@ -52,22 +52,47 @@
       color: #ffee22;
       font: bold 24px sans-serif;
       text-align: center;
-    }
-
-    /* The game is landscape only: an upright phone or tablet is covered until it is turned */
-    @media (orientation: portrait) and (pointer: coarse) {
-      #turn-phone {
-        display: flex;
-      }
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
   </style>
 </head>
 <body>
   <canvas id="unity-canvas" tabindex="-1"></canvas>
   <div id="loading"><div id="loading-fill"></div></div>
-  <div id="turn-phone">Turn your phone sideways</div>
+  <div id="cover"></div>
   <script src="Build/{{{ LOADER_FILENAME }}}"></script>
   <script>
+    // Phones and tablets play in landscape only. Where the browser allows it, a tap fills the screen
+    // and locks it sideways. Elsewhere the game is covered while the device is upright.
+    var cover = document.getElementById("cover");
+    var touchDevice = matchMedia("(pointer: coarse)");
+    var upright = matchMedia("(orientation: portrait)");
+    var canFillScreen = !!document.documentElement.requestFullscreen;
+
+    function updateCover() {
+      var offerFullscreen = canFillScreen && !document.fullscreenElement;
+      var covered = touchDevice.matches && (offerFullscreen || upright.matches);
+      cover.style.display = covered ? "flex" : "none";
+      cover.textContent = offerFullscreen ? "Tap to play" : "Turn your phone sideways";
+    }
+
+    cover.addEventListener("click", function () {
+      if (!canFillScreen || document.fullscreenElement) return;
+      document.documentElement.requestFullscreen({ navigationUI: "hide" }).then(function () {
+        // Not every browser can lock. The cover then asks for the phone to be turned.
+        if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function () {});
+      }).catch(function () {
+        canFillScreen = false;
+        updateCover();
+      });
+    });
+
+    document.addEventListener("fullscreenchange", updateCover);
+    upright.addEventListener("change", updateCover);
+    updateCover();
+
     var loading = document.getElementById("loading");
     var fill = document.getElementById("loading-fill");
 

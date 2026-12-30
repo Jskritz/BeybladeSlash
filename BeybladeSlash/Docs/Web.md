@@ -30,8 +30,9 @@ The server is for testing on your own network. It serves only `Builds/Web`.
 
 - A browser reaches the relay over a secure web socket (WSS), the desktop build over DTLS. The relay joins the two.
 - The page is `Assets/WebGLTemplates/FullWindow`: the game fills the window, and touches don't scroll or zoom.
-- Phones play in landscape only. An upright phone shows a "turn your phone sideways" screen instead of the game;
-  an online match keeps running underneath.
+- Phones and tablets play in landscape only. A tap fills the screen and, on Android, locks it sideways. Where the
+  browser can't (iPhone), an upright phone shows "Turn your phone sideways" instead of the game. Leaving full screen
+  brings the "Tap to play" cover back. An online match keeps running underneath either cover.
 - Browsers slow or stop a hidden tab. A host that switches away stalls the match for both players.
 - Two tabs of one browser share the same anonymous player, so they can't join each other. Use two browsers, a
   private window, or two devices.
