@@ -28,4 +28,11 @@ MonoBehaviour:
   scratchVolume: {x: 0.12, y: 0.4}
   scratchPitch: {x: 0.7, y: 1.15}
   scratchFade: 0.06
+  finish: {fileID: 8300000, guid: a72097c685ca461ba3b407724b4dc19a, type: 3}
+  shutter: {fileID: 8300000, guid: f44c1fa1b6df470793f9071101c3bc84, type: 3}
+  winner: {fileID: 8300000, guid: 6b8bf5fd97e74f91940cd44b3207e0fc, type: 3}
+  draw: {fileID: 8300000, guid: 495fe652d1cb4fdab222b4b993c58347, type: 3}
+  rustle: {fileID: 8300000, guid: 3f6b9699cbe3418bb4424b17cdad2fee, type: 3}
+  endVolume: 0.6
+  rustleVolume: 0.35
   pitchJitter: 0.06

@@ -35,6 +35,16 @@ public class SoundSettings : ScriptableObject
     [Tooltip("Seconds to fade in on a grab and out on a release")]
     [Min(0.01f)] public float scratchFade = 0.06f;
 
+    [Header("End of a match")]
+    public AudioClip finish;
+    public AudioClip shutter;
+    public AudioClip winner;
+    public AudioClip draw;
+    [Tooltip("The tumbleweed touching something")]
+    public AudioClip rustle;
+    [Range(0f, 1f)] public float endVolume = 0.6f;
+    [Range(0f, 1f)] public float rustleVolume = 0.35f;
+
     [Header("Variation")]
     [Tooltip("How far a hit's pitch can stray, so that repeats don't sound identical")]
     [Range(0f, 0.2f)] public float pitchJitter = 0.06f;

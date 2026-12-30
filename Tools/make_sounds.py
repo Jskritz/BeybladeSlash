@@ -220,6 +220,88 @@ def scratch_hard(rng):
     return mix / np.abs(mix).max()
 
 
+# ----- The end of a match: drums and brass, like the last bell of a title fight -----
+
+
+def drum(rng, pitch, length):
+    """A big skin drum: a deep note that drops, with the slap of the stick."""
+    t = times(length)
+    body = np.sin(phase(pitch * (1 + 1.4 * np.exp(-t / 0.03)))) * np.exp(-t / (length / 4))
+    slap = noise(rng, len(t), 300, 3000) * np.exp(-t / 0.012)
+    return fade_edges(body + 0.5 * slap, release=0.05)
+
+
+def plate(length, pitch, decay):
+    """A struck sheet of metal."""
+    t = times(length)
+    ring = sum(level * np.sin(2 * np.pi * pitch * ratio * t) * np.exp(-t / (decay / ratio))
+               for ratio, level in [(1.0, 1.0), (1.47, 0.7), (2.09, 0.6), (2.83, 0.4), (3.91, 0.25)])
+    return fade_edges(ring, release=0.05)
+
+
+def brass(notes, length):
+    """A short chord that opens up brightly as it starts."""
+    t = times(length)
+    out = np.zeros(len(t))
+    bright = 1 - np.exp(-t / 0.05)
+    for note in notes:
+        vibrato = 1 + 0.004 * np.sin(2 * np.pi * 5.5 * t) * np.minimum(1, t / 0.3)
+        angle = phase(note * vibrato)
+        for harmonic in range(1, 13):
+            out += np.sin(harmonic * angle) / harmonic * bright ** (harmonic / 3)
+    swell = np.minimum(1, t / 0.015) * np.minimum(1, (length - t) / (0.5 * length))
+    return out * swell / np.abs(out).max()
+
+
+def place(length, *parts):
+    """Lays parts, given as (seconds, level, samples), into one sound."""
+    out = np.zeros(int(RATE * length))
+    for start, level, samples in parts:
+        first = int(RATE * start)
+        piece = samples[:len(out) - first]
+        out[first:first + len(piece)] += level * piece / np.abs(samples).max()
+    return fade_edges(out, release=0.05)
+
+
+def finish(rng):
+    """The deciding blow: one deep drum under a ring of metal."""
+    return place(1.0, (0, 1.0, drum(rng, 55, 0.9)), (0, 0.35, plate(0.9, 620, 0.35)))
+
+
+def shutter(rng):
+    """Both shutters slamming together."""
+    clank = plate(0.45, 230, 0.12)
+    grit = noise(rng, len(clank), 800, 6000) * np.exp(-times(0.45) / 0.025)
+    return place(0.5, (0, 0.9, clank), (0, 0.7, grit), (0, 0.8, drum(rng, 80, 0.3)))
+
+
+def winner(rng):
+    """The winner lands: two quick brass stabs, then a held chord over the drum."""
+    low = (146.8, 220.0, 293.7)          # D, A, D
+    high = (196.0, 293.7, 392.0, 493.9)  # G major, one step up
+    return place(1.6,
+                 (0.00, 0.9, drum(rng, 65, 0.6)), (0.00, 0.6, brass(low, 0.14)),
+                 (0.16, 0.6, brass(low, 0.14)),
+                 (0.32, 0.9, drum(rng, 55, 1.0)), (0.32, 0.8, brass(high, 1.2)),
+                 (0.32, 0.2, plate(1.2, 880, 0.5)))
+
+
+def rustle(rng):
+    """Dry twigs touching the ground."""
+    parts = [(rng.uniform(0, 0.07), rng.uniform(0.3, 1.0),
+              noise(rng, int(0.02 * RATE), 1500, 7000) * np.exp(-times(0.02) / 0.004))
+             for _ in range(9)]
+    return place(0.12, *parts)
+
+
+def draw(rng):
+    """Nobody won: a dull drum, then an empty wind."""
+    t = times(3.0)
+    wind = noise(rng, len(t), 250, 800) * (0.65 + 0.35 * np.sin(2 * np.pi * 0.7 * t - 1.5))
+    wind *= np.minimum(1, t / 0.8) * np.minimum(1, (3.0 - t) / 1.2)
+    return place(3.0, (0, 0.8, drum(rng, 45, 0.8)), (0, 0.6, wind))
+
+
 def save(name, samples, peak=0.9):
     pcm = (samples / np.abs(samples).max() * peak * 32767).astype("<i2")
     with wave.open(str(OUTPUT / f"{name}.wav"), "wb") as file:
@@ -239,3 +321,5 @@ if __name__ == "__main__":
     save("wall", wall(rng))
     save("scratch", scratch(rng))
     save("scratch_hard", scratch_hard(rng))
+    for sound in (finish, shutter, winner, rustle, draw):
+        save(sound.__name__, sound(np.random.default_rng(11)), peak=0.8)

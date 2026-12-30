@@ -12,7 +12,10 @@ public class GameSounds : MonoBehaviour
     private AudioSource wallSource;
     private AudioSource scratchSource;
     private AudioSource scratchHardSource;
+    private AudioSource endSource;
+    private AudioSource rustleSource;
     private DraggableLauncher[] launchers;
+    private bool isArenaCovered; // the win window hides the beys, so their hits are no longer heard
     private float scratchLevel; // 0 silent to 1 fully faded in
     private float charge;
     private float? clashSpeed;  // of a clash that happened this frame
@@ -24,6 +27,8 @@ public class GameSounds : MonoBehaviour
         wallSource = CreateSource(settings.wall);
         scratchSource = CreateLoop(settings.scratch);
         scratchHardSource = CreateLoop(settings.scratchHard);
+        endSource = CreateSource(null);
+        rustleSource = CreateSource(settings.rustle);
         launchers = match.Beys.Select(bey => bey.GetComponent<DraggableLauncher>()).ToArray();
     }
 
@@ -33,6 +38,7 @@ public class GameSounds : MonoBehaviour
         ExplosionBounce.Clashed += NoteClash;
         CharacterStatus.DurabilityLost += NoteDamage;
         ExplosionBounce.WallHit += PlayWallHit;
+        MatchEndScreen.Cued += PlayMatchEnd;
     }
 
     private void OnDisable()
@@ -40,6 +46,7 @@ public class GameSounds : MonoBehaviour
         ExplosionBounce.Clashed -= NoteClash;
         CharacterStatus.DurabilityLost -= NoteDamage;
         ExplosionBounce.WallHit -= PlayWallHit;
+        MatchEndScreen.Cued -= PlayMatchEnd;
     }
 
     private void NoteClash(Vector2 point, Vector2 normal, float impactSpeed) => clashSpeed = impactSpeed;
@@ -49,7 +56,7 @@ public class GameSounds : MonoBehaviour
     // A clash and its damage are reported separately, in either order, so the sound waits for both
     private void LateUpdate()
     {
-        if (clashSpeed is float speed)
+        if (clashSpeed is float speed && !isArenaCovered)
             PlayClash(speed);
 
         clashSpeed = null;
@@ -65,11 +72,31 @@ public class GameSounds : MonoBehaviour
 
     private void PlayWallHit(Vector2 point, Vector2 normal, float impactSpeed, float speed)
     {
-        if (impactSpeed < settings.wallMinImpactSpeed)
+        if (isArenaCovered || impactSpeed < settings.wallMinImpactSpeed)
             return;
 
         float strength = Mathf.Clamp01(impactSpeed / settings.wallFullSpeed);
         PlayHit(wallSource, settings.wall, settings.wallVolume * Mathf.Lerp(settings.wallQuietest, 1f, strength));
+    }
+
+    // These are layered, so that each rings out under the next
+    private void PlayMatchEnd(MatchEndCue cue, float strength)
+    {
+        if (cue == MatchEndCue.Bounce)
+        {
+            PlayHit(rustleSource, settings.rustle, settings.rustleVolume * Mathf.Lerp(0.4f, 1f, strength));
+            return;
+        }
+
+        isArenaCovered |= cue == MatchEndCue.Shutters;
+        AudioClip clip = cue switch
+        {
+            MatchEndCue.Finish => settings.finish,
+            MatchEndCue.Shutters => settings.shutter,
+            MatchEndCue.Winner => settings.winner,
+            _ => settings.draw
+        };
+        endSource.PlayOneShot(clip, settings.endVolume);
     }
 
     // Only beys held on this device scratch: an opponent's aim isn't shown here either
