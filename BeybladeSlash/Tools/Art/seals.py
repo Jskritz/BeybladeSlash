@@ -98,40 +98,37 @@ def dragon_ring(a):
     for x in (-42,-34,-26): a.poly([(x-3,59),(x,51),(x+3,59)])
 
 
-def tiger_face(a, cy, k):
-    """The roaring head, face on, k times the size of the drawing, centred at height cy."""
-    def P(pts): return [(x*k, y*k + cy) for x, y in pts]
-    a.mpoly(P([(0,62),(26,58),(40,72),(66,82),(68,52),(60,40),(76,22),(68,16),(92,-6),(72,-10),(82,-36),(58,-34),(60,-58),(38,-54),(28,-80),(0,-92)]))
-    a.mpoly(P([(46,62),(60,72),(60,52)]), C)
-    a.mpoly(P([(10,14),(44,30),(38,12),(18,6)]), C); a.mpoly(P([(19,13),(30,18),(27,10)]))
-    for tri in ([(0,34),(7,62),(0,58)], [(10,36),(32,56),(18,38)], [(44,6),(76,11),(48,-4)], [(48,-12),(82,-24),(48,-23)], [(40,-28),(60,-48),(34,-35)]):
-        a.mpoly(P(tri), C)
-    a.poly(P([(-13,-4),(13,-4),(0,-19)]), C); a.poly(P([(-2.5,-17),(2.5,-17),(2.5,-29),(-2.5,-29)]), C)
-    a.poly(P([(0,-26),(34,-36),(25,-66),(0,-76),(-25,-66),(-34,-36)]), C)
-    a.mpoly(P([(9,-29),(23,-33),(15,-54)])); a.mpoly(P([(7,-69),(18,-64),(13,-48)]))
-
-
 def tiger_ring(a):
-    """Head at the top, both forelegs wrapped round the blade, claws meeting below it."""
-    for side in (1, -1):
-        def M(p): return (p[0]*side, p[1])
-        leg = [M(polar(64, d)) for d in (122, 150, 180, 208, 228, 242)]
-        taper(a, leg, [34, 32, 27, 23, 20, 19])
-        for d, w in ((145, 9), (174, 8.5), (203, 8), (224, 6)):  # stripes, from the outside in
-            taper(a, [M(polar(86, d-6)), M(polar(70, d+2)), M(polar(56, d+4))], [w, w*0.6, 0.2], C)
-        for d, reach in ((143, 108), (172, 104), (201, 96)):   # ragged flame-like fur off the back
-            taper(a, [M(polar(72, d-9)), M(polar(90, d-1)), M(polar(reach, d+17))], [2, 17, 9, 0.3])
-        for d in (160, 189, 214):                               # and from the inside out
-            taper(a, [M(polar(45, d-4)), M(polar(58, d+2)), M(polar(66, d+4))], [6.5, 3.5, 0.2], C)
-        px, py = M(polar(65, 249))
-        a.dot((px, py), 17.5, 0)
-        a.dot((px, py), 14.5)
-        for turn in (-7, 7):                                    # toes
-            taper(a, [(px + side*turn*0.5, py + turn*0.2 + 1), (px + side*(8 + abs(turn)*0.2), py + turn*1.25)], [0.3, 3], C)
-        for dy in (-9, 0, 9):
-            taper(a, [(px + side*10, py + dy), (px + side*18, py + dy*1.2), (px + side*22, py + dy*1.1 + 6)], [6.5, 4.5, 0.3])
-    a.dot((0, 74), 43, 0)
-    tiger_face(a, 76, 0.47)
+    """Face on: the whole head is the ring, and the bey sits in its roaring mouth."""
+    def M(pts, s): return [(x*s, y) for x, y in pts]
+    head = [(0,108),(20,104),(36,108),(62,116),(76,92),(72,74),(92,66),(84,52),(108,34),(90,26),(116,-2),(92,-6),
+            (108,-34),(84,-32),(92,-64),(68,-60),(68,-88),(44,-84),(32,-108),(16,-98),(0,-114)]
+    a.poly(head + [(-x, y) for x, y in reversed(head[1:-1])])
+    mouth = [(0,45),(14,56),(34,56),(52,40),(62,16),(62,-14),(54,-42),(36,-62),(16,-70),(0,-72)]
+    mouth = spline(mouth, 8)
+    a.poly(mouth + [(-x, y) for x, y in reversed(mouth[1:-1])], C)
+    for s in (1, -1):
+        a.poly(M([(50,103),(65,107),(71,90),(68,80),(60,92)], s), C)                       # ears
+        a.poly(M([(9,86),(22,91),(44,103),(40,88),(29,80),(16,80)], s), C)                 # eyes
+        a.poly(M([(22,87),(28,90),(27,83),(22,82)], s))
+        taper(a, M([(4,96),(18,103),(34,113)], s), [1, 5, 0.3], C)                          # brow
+        for root, mid, tip, w in (((96,48),(78,40),(62,36),10), ((106,6),(86,4),(68,-2),10),
+                                  ((92,-48),(76,-38),(60,-30),10), ((66,-78),(56,-66),(46,-58),8)):
+            taper(a, M([root, mid, tip], s), [w, w*0.6, 0.2], C)                            # stripes
+        for p in ((19,68),(27,71),(24,63)): a.dot((p[0]*s, p[1]), 2.1, C)
+        # fangs, rooted in the jaws and curving in toward the bey
+        for base0, bulge, tip, back, base1 in (((22,56),(21,34),(27,8),(39,30),(43,54)),
+                                               ((23,-66),(22,-47),(28,-23),(38,-44),(42,-61))):
+            edge = spline([base0, bulge, tip], 12) + spline([tip, back, base1], 12)
+            taper(a, M(edge, s), [6, 6], C)
+            a.poly(M(edge, s))
+        for x, y0, y1 in ((6,48,36), (16,55,43), (7,-72,-58), (19,-69,-55)):
+            a.poly(M([(x-5,y0),(x,y1),(x+5,y0+1)], s))
+        for x, y, X, Y in ((53,39,44,30), (58,-32,47,-28)):
+            a.poly([(x*s, y+6), (X*s, Y), (x*s+2*s, y-6)])
+    a.poly([(-15,78),(15,78),(5,66),(0,63),(-5,66)], C)                                     # nose
+    taper(a, [(0,64),(0,50)], [3, 3], C)
+    taper(a, [(0,112),(0,90)], [8, 0.3], C)
 
 
 def bird_ring(a):
