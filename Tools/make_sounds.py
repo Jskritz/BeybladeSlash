@@ -111,6 +111,18 @@ TONES = [
     ([0.0, 0.2, 0.35, 0.5, 0.7, 1.08], [2900, 3200, 5400, 3000, 4600, 3400]),
     ([0.0, 0.2, 0.45, 0.6, 0.85, 1.08], [2100, 2300, 3400, 3800, 2750, 2700]),
 ]
+CLASH_PITCH = 1.15  # raises the whole measured shape, to taste
+
+
+def metallic(samples):
+    """Rings the sound through a small piece of metal. It dies too fast to be heard as a note."""
+    t = times(0.08)
+    # Frequencies that aren't multiples of each other sound like struck metal
+    body = sum(np.sin(2 * np.pi * frequency * t) for frequency in (2150, 3340, 4870, 6420))
+    body *= np.exp(-t / 0.018)
+    count = len(samples) + len(t)
+    ring = np.fft.irfft(np.fft.rfft(samples, count) * np.fft.rfft(body, count), count)[:len(samples)]
+    return samples + 0.7 * ring * np.abs(samples).max() / np.abs(ring).max()
 
 
 def shaped(samples, t, pace):
@@ -118,8 +130,9 @@ def shaped(samples, t, pace):
     size, hop = 2048, 512
     window = np.hanning(size)
     frequency = np.fft.rfftfreq(size, 1 / RATE)
-    members = [(frequency >= low) & (frequency < high) for low, high in zip(BANDS, BANDS[1:])]
-    centres = np.log([np.sqrt(low * high) for low, high in zip(BANDS, BANDS[1:])])
+    members = [(frequency >= low * CLASH_PITCH) & (frequency < high * CLASH_PITCH)
+               for low, high in zip(BANDS, BANDS[1:])]
+    centres = np.log([np.sqrt(low * high) * CLASH_PITCH for low, high in zip(BANDS, BANDS[1:])])
     moments = [row[0] for row in SHAPE]
     padded = np.pad(samples, size)
     out = np.zeros(len(padded))
@@ -138,7 +151,7 @@ def shaped(samples, t, pace):
     return out / power * np.interp(t * pace, moments, [row[1] for row in SHAPE])
 
 
-def clash(rng, seconds=0.7):
+def clash(rng, seconds=0.6):
     """Both beys grinding against each other: a quick swell, a long harsh scrape and a fade."""
     t = times(seconds)
     pace = SHAPE[-1][0] / seconds  # squeezes the measured shape into a shorter clash
@@ -147,16 +160,16 @@ def clash(rng, seconds=0.7):
         texture = np.zeros(len(t))
         for number, speed in [(2, 2.3), (5, 1.7), (7, 2.8)]:
             path = download(work, "scrapes.zip", f"scrape-{number}.wav")
-            texture += steady(rng, recording(path, speed), len(t))
+            texture += steady(rng, recording(path, speed * CLASH_PITCH), len(t))
     # A little noise fills the bands the recordings barely reach
     texture += 0.5 * noise(rng, len(t), 60, 14000)
     mix = shaped(texture, t, pace)
     screeching = np.zeros(len(t))
     for moments, pitches in TONES:
         tremble = 1 + 0.03 * noise(rng, len(t), 30, 120)
-        screeching += np.sin(phase(np.interp(t * pace, moments, pitches) * tremble))
+        screeching += np.sin(phase(np.interp(t * pace, moments, pitches) * CLASH_PITCH * tremble))
     mix += 0.25 * screeching * np.interp(t * pace, [row[0] for row in SHAPE], [row[1] for row in SHAPE])
-    return fade_edges(np.tanh(1.8 * mix / np.abs(mix).max()), attack=0.008, release=0.08)
+    return fade_edges(np.tanh(1.8 * metallic(mix) / np.abs(mix).max()), attack=0.008, release=0.08)
 
 
 def clink(rng):
@@ -219,7 +232,7 @@ def save(name, samples, peak=0.9):
 if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
     # The same sounds on every run. Each seed is fixed to the take that was picked by ear.
-    save("clash", clash(np.random.default_rng(4)), peak=0.75)
+    save("clash", clash(np.random.default_rng(4)), peak=0.55)
     save("clash_light", clink(np.random.default_rng(3)), peak=0.75)
     rng = np.random.default_rng(7)
     rng.standard_normal(6 * len(times(0.5)))  # this take of the three below starts here
