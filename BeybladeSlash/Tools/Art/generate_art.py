@@ -10,6 +10,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
+from seals import seal
+
 ASSETS = Path(__file__).resolve().parents[2] / "Assets"
 ART = ASSETS / "Art"
 SS = 4            # supersampling for clean edges
@@ -670,6 +672,7 @@ def main():
         save(spin_blur(body, 360 / style["blades"] * 0.6), ART / "Beys" / f"{name}Blur.png")
         save(silhouette(body), ART / "Beys" / f"{name}Flash.png")
         save(spirit(name), ART / "Beys" / f"{name}Spirit.png")
+        save(seal(name), ART / "Beys" / f"{name}Seal.png")
     save(aura(), ART / "Beys" / "Aura.png")
     save(streaks(), ART / "Beys" / "Streaks.png")
     save(wind(), ART / "Beys" / "Wind.png")
