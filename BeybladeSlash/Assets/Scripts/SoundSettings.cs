@@ -51,6 +51,17 @@ public class SoundSettings : ScriptableObject
     [Range(0f, 1f)] public float powerReadyVolume = 0.8f;
     [Range(0f, 1f)] public float powerVolume = 0.6f;
 
+    [Header("Keeping sounds from piling up (shares of a sound's own volume)")]
+    [Tooltip("Left of a sound while a more important one plays")]
+    [Range(0f, 1f)] public float duckUnderHigher = 0.3f;
+    [Tooltip("Left of a sound once a newer one of the same importance starts")]
+    [Range(0f, 1f)] public float duckUnderNewer = 0.6f;
+    [Tooltip("Seconds to turn a sound down, and to bring it back")]
+    [Min(0.01f)] public float duckTime = 0.08f;
+    [Min(0.01f)] public float duckRecoverTime = 0.25f;
+    [Tooltip("Sounds of the same importance heard at once. Older ones fade out.")]
+    [Min(1)] public int maxAlike = 3;
+
     [Header("Variation")]
     [Tooltip("How far a hit's pitch can stray, so that repeats don't sound identical")]
     [Range(0f, 0.2f)] public float pitchJitter = 0.06f;

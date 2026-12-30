@@ -1,20 +1,15 @@
 using System.Linq;
 using UnityEngine;
 
-// Plays the match's sound effects. Each kind of sound has one source, so a new hit cuts off the
-// last one of its kind instead of piling up on it.
+// Decides what is heard during a match and how important it is. SoundManager keeps it all clean.
 public class GameSounds : MonoBehaviour
 {
     [SerializeField] private SoundSettings settings;
     [SerializeField] private GameManager match;
 
-    private AudioSource clashSource;
-    private AudioSource wallSource;
-    private AudioSource scratchSource;
-    private AudioSource scratchHardSource;
-    private AudioSource endSource;
-    private AudioSource rustleSource;
-    private AudioSource powerSource;
+    private SoundManager sounds;
+    private SoundManager.Voice scratchVoice;
+    private SoundManager.Voice scratchHardVoice;
     private DraggableLauncher[] launchers;
     private bool isArenaCovered; // the win window hides the beys, so their hits are no longer heard
     private float scratchLevel; // 0 silent to 1 fully faded in
@@ -24,13 +19,9 @@ public class GameSounds : MonoBehaviour
 
     private void Awake()
     {
-        clashSource = CreateSource(settings.clash);
-        wallSource = CreateSource(settings.wall);
-        scratchSource = CreateLoop(settings.scratch);
-        scratchHardSource = CreateLoop(settings.scratchHard);
-        endSource = CreateSource(null);
-        rustleSource = CreateSource(settings.rustle);
-        powerSource = CreateSource(null);
+        sounds = new SoundManager(gameObject, settings);
+        scratchVoice = sounds.CreateLoop(settings.scratch, SoundPriority.Surface);
+        scratchHardVoice = sounds.CreateLoop(settings.scratchHard, SoundPriority.Surface);
         launchers = match.Beys.Select(bey => bey.GetComponent<DraggableLauncher>()).ToArray();
     }
 
@@ -65,13 +56,14 @@ public class GameSounds : MonoBehaviour
 
         clashSpeed = null;
         clashDamage = 0f;
+        sounds.Update(Time.unscaledDeltaTime);
     }
 
     private void PlayClash(float impactSpeed)
     {
         float strength = Mathf.Clamp01(impactSpeed / settings.clashFullSpeed);
         AudioClip clip = clashDamage > settings.clashLightMaxDamage ? settings.clash : settings.clashLight;
-        PlayHit(clashSource, clip, settings.clashVolume * Mathf.Lerp(settings.clashQuietest, 1f, strength));
+        PlayHit(clip, SoundPriority.Clash, settings.clashVolume * Mathf.Lerp(settings.clashQuietest, 1f, strength));
     }
 
     private void PlayWallHit(Vector2 point, Vector2 normal, float impactSpeed, float speed)
@@ -80,19 +72,19 @@ public class GameSounds : MonoBehaviour
             return;
 
         float strength = Mathf.Clamp01(impactSpeed / settings.wallFullSpeed);
-        PlayHit(wallSource, settings.wall, settings.wallVolume * Mathf.Lerp(settings.wallQuietest, 1f, strength));
+        PlayHit(settings.wall, SoundPriority.Surface,
+                settings.wallVolume * Mathf.Lerp(settings.wallQuietest, 1f, strength));
     }
 
-    // Layered, so that one bey's power doesn't cut off the other's
     private void PlayPower(BeyPowerCue cue, BeyDesign design)
     {
         if (isArenaCovered)
             return;
 
         if (cue == BeyPowerCue.Ready)
-            powerSource.PlayOneShot(settings.powerReady, settings.powerReadyVolume);
+            sounds.Play(settings.powerReady, SoundPriority.Hum, settings.powerReadyVolume);
         else
-            powerSource.PlayOneShot(design.powerSound, settings.powerVolume);
+            sounds.Play(design.powerSound, SoundPriority.Power, settings.powerVolume);
     }
 
     // These are layered, so that each rings out under the next
@@ -100,7 +92,7 @@ public class GameSounds : MonoBehaviour
     {
         if (cue == MatchEndCue.Bounce)
         {
-            PlayHit(rustleSource, settings.rustle, settings.rustleVolume * Mathf.Lerp(0.4f, 1f, strength));
+            PlayHit(settings.rustle, SoundPriority.Ending, settings.rustleVolume * Mathf.Lerp(0.4f, 1f, strength));
             return;
         }
 
@@ -112,7 +104,7 @@ public class GameSounds : MonoBehaviour
             MatchEndCue.Winner => settings.winner,
             _ => settings.draw
         };
-        endSource.PlayOneShot(clip, settings.endVolume);
+        sounds.Play(clip, SoundPriority.Ending, settings.endVolume);
     }
 
     // Only beys held on this device scratch: an opponent's aim isn't shown here either
@@ -127,42 +119,14 @@ public class GameSounds : MonoBehaviour
 
         float volume = scratchLevel * Mathf.Lerp(settings.scratchVolume.x, settings.scratchVolume.y, charge);
         float pitch = Mathf.Lerp(settings.scratchPitch.x, settings.scratchPitch.y, charge);
-        // The two layers cross over without a dip in loudness
-        UpdateLoop(scratchSource, volume * Mathf.Cos(charge * Mathf.PI / 2f), pitch);
-        UpdateLoop(scratchHardSource, volume * Mathf.Sin(charge * Mathf.PI / 2f), pitch);
+        // The two layers cross over without a dip in loudness. A stopped scratch is silent, not merely
+        // faint, so that it turns nothing down.
+        float soft = scratchLevel > 0f ? volume * Mathf.Cos(charge * Mathf.PI / 2f) : 0f;
+        float hard = scratchLevel > 0f ? volume * Mathf.Sin(charge * Mathf.PI / 2f) : 0f;
+        sounds.SetLoop(scratchVoice, soft, pitch);
+        sounds.SetLoop(scratchHardVoice, hard, pitch);
     }
 
-    private void UpdateLoop(AudioSource source, float volume, float pitch)
-    {
-        source.volume = volume;
-        source.pitch = pitch;
-
-        if (scratchLevel > 0f && !source.isPlaying)
-            source.Play();
-        else if (scratchLevel <= 0f)
-            source.Stop();
-    }
-
-    private void PlayHit(AudioSource source, AudioClip clip, float volume)
-    {
-        source.clip = clip;
-        source.volume = volume;
-        source.pitch = 1f + Random.Range(-settings.pitchJitter, settings.pitchJitter);
-        source.Play();
-    }
-
-    private AudioSource CreateLoop(AudioClip clip)
-    {
-        AudioSource source = CreateSource(clip);
-        source.loop = true;
-        return source;
-    }
-
-    private AudioSource CreateSource(AudioClip clip)
-    {
-        var source = gameObject.AddComponent<AudioSource>();
-        source.clip = clip;
-        source.playOnAwake = false;
-        return source;
-    }
+    private void PlayHit(AudioClip clip, SoundPriority priority, float volume) =>
+        sounds.Play(clip, priority, volume, 1f + Random.Range(-settings.pitchJitter, settings.pitchJitter));
 }

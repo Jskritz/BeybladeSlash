@@ -38,4 +38,9 @@ MonoBehaviour:
   powerReady: {fileID: 8300000, guid: de9867c5962547dead2ba62db4539abf, type: 3}
   powerReadyVolume: 0.8
   powerVolume: 0.6
+  duckUnderHigher: 0.3
+  duckUnderNewer: 0.6
+  duckTime: 0.08
+  duckRecoverTime: 0.25
+  maxAlike: 3
   pitchJitter: 0.06
