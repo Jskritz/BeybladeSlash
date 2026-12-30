@@ -15,8 +15,8 @@ As the power is unleashed the beast appears over the bey (`BeastSeal`) and break
 bey leaves its beast's trail (`BeastTrail`): scale serpent, claw rake, flame tail or shell stones.
 
 Looks still being compared, stepped through with V or the button at the top left (`PowerLookSwitch`): the earlier
-drawings inked on (`Tools/Art/generate_art.py`), the coiled rings inked on (`Tools/Art/seals.py`), and the rings
-appearing whole in a flash. Once one is chosen, remove what only the others use.
+drawings (`Tools/Art/generate_art.py`) or the coiled rings (`Tools/Art/seals.py`), each either inked on or appearing
+whole in a flash. Once one is chosen, remove what only the others use.
 
 | Beast | Power | Starting value |
 |---|---|---|

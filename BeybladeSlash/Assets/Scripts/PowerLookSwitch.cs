@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 public enum PowerLook
 {
     OldInked,  // the earlier beast drawings, inked on
+    OldPop,    // the earlier beast drawings, appearing whole in a flash
     RingInked, // the coiled rings, inked on
     RingPop    // the coiled rings, appearing whole in a flash
 }
@@ -13,7 +14,7 @@ public enum PowerLook
 // remove this and what the others alone use.
 public class PowerLookSwitch : MonoBehaviour
 {
-    private static readonly string[] Names = { "OLD, INKED", "RING, INKED", "RING, FLASH" };
+    private static readonly string[] Names = { "OLD, INKED", "OLD, FLASH", "RING, INKED", "RING, FLASH" };
 
     public static PowerLook Look { get; set; } = PowerLook.OldInked;
 

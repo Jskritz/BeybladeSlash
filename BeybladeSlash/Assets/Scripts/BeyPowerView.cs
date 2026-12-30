@@ -71,8 +71,8 @@ public class BeyPowerView : MonoBehaviour
         trail.Draw(isPowered);
     }
 
-    private Texture2D ShownArt => PowerLookSwitch.Look == PowerLook.OldInked ? design.spirit : design.seal;
-    private static bool IsInked => PowerLookSwitch.Look != PowerLook.RingPop;
+    private Texture2D ShownArt => PowerLookSwitch.Look is PowerLook.OldInked or PowerLook.OldPop ? design.spirit : design.seal;
+    private static bool IsInked => PowerLookSwitch.Look is PowerLook.OldInked or PowerLook.RingInked;
 
     private void DrawAura(bool isFull, float gauge, float charge, float on, float shrink, float breath, float dt)
     {
