@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94ff3f6e01e43db4fb85d06ce27205e3, type: 3}
+  m_Name: SoundSettings
+  m_EditorClassIdentifier: Assembly-CSharp::SoundSettings
+  clash: {fileID: 8300000, guid: 2197090e7c36132469fb689c5ca22d7d, type: 3}
+  clashVolume: 1
+  clashFullSpeed: 20
+  clashQuietest: 0.6
+  wall: {fileID: 8300000, guid: da873264074b88f428d754c1d9e13dbe, type: 3}
+  wallVolume: 0.25
+  wallMinImpactSpeed: 2
+  wallFullSpeed: 20
+  wallQuietest: 0.3
+  scratch: {fileID: 8300000, guid: cabc210b41663c5499cac21327d6b3af, type: 3}
+  scratchVolume: 0.15
+  scratchFade: 0.06
+  pitchJitter: 0.06
