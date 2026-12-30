@@ -6,7 +6,7 @@ public class SoundSettings : ScriptableObject
 {
     [Header("Beys hitting each other")]
     public AudioClip clash;
-    [Tooltip("Higher and shorter, for slow hits")]
+    [Tooltip("A short clink, for slow hits")]
     public AudioClip clashLight;
     [Tooltip("Hits slower than this use the light clash")]
     [Min(0f)] public float clashLightSpeed = 10f;
