@@ -28,6 +28,9 @@ MonoBehaviour:
   scratchVolume: {x: 0.12, y: 0.4}
   scratchPitch: {x: 0.7, y: 1.15}
   scratchFade: 0.06
+  count: {fileID: 8300000, guid: 492757c03e684a13bc53946906a6e127, type: 3}
+  go: {fileID: 8300000, guid: 8f3f43092dfd4daabcf626306f11522c, type: 3}
+  countdownVolume: 0.6
   finish: {fileID: 8300000, guid: a72097c685ca461ba3b407724b4dc19a, type: 3}
   shutter: {fileID: 8300000, guid: f44c1fa1b6df470793f9071101c3bc84, type: 3}
   winner: {fileID: 8300000, guid: 6b8bf5fd97e74f91940cd44b3207e0fc, type: 3}

@@ -35,6 +35,12 @@ public class SoundSettings : ScriptableObject
     [Tooltip("Seconds to fade in on a grab and out on a release")]
     [Min(0.01f)] public float scratchFade = 0.06f;
 
+    [Header("Countdown to the start of a match")]
+    [Tooltip("On every number")]
+    public AudioClip count;
+    public AudioClip go;
+    [Range(0f, 1f)] public float countdownVolume = 0.6f;
+
     [Header("End of a match")]
     public AudioClip finish;
     public AudioClip shutter;

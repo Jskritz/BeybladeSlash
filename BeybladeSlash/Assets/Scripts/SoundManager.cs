@@ -8,7 +8,7 @@ public enum SoundPriority
     Surface, // walls and floor scratching
     Power,   // a beast appearing
     Clash,   // beys hitting each other
-    Ending   // the end of a match, which is left as it is and turns nothing down
+    Match    // the start and end of a match, which are left as they are and turn nothing down
 }
 
 // Gives every sound its own voice, and keeps them from piling up: less important ones are turned
@@ -97,13 +97,13 @@ public class SoundManager
 
     private float TargetGain(Voice voice)
     {
-        if (voice.priority == SoundPriority.Ending)
+        if (voice.priority == SoundPriority.Match)
             return 1f;
 
         int newer = 0;
         foreach (Voice other in voices)
         {
-            if (other == voice || other.priority == SoundPriority.Ending || !IsHolding(other))
+            if (other == voice || other.priority == SoundPriority.Match || !IsHolding(other))
                 continue;
 
             if (other.priority > voice.priority)

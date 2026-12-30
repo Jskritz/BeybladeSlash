@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 // Joins the scene's match to the other player. The host runs the physics, damage and match rules.
 // The other device sends grab and release commands and shows what the host sends back.
 // Without a connection this does nothing, and both beys are played on this device.
-// The beasts are picked once both players are in the scene, and then the match begins.
+// The beasts are picked once both players are in the scene, and then each device counts down to the start.
 public class NetworkMatch : NetworkBehaviour
 {
     private const int HostSlot = 0;
@@ -97,7 +97,7 @@ public class NetworkMatch : NetworkBehaviour
     [Rpc(SendTo.Server)]
     private void GrabRpc()
     {
-        if (isLive && !Launcher(GuestSlot).TryGrab())
+        if (isLive && !(match.IsRunning && Launcher(GuestSlot).TryGrab()))
             GrabRefusedRpc();
     }
 
@@ -210,7 +210,12 @@ public class NetworkMatch : NetworkBehaviour
     [Rpc(SendTo.NotServer)]
     private void DraftRpc(int firstSlot, int firstPick, int secondPick) =>
         match.ShowDraft(new BeastDraft { firstSlot = firstSlot, firstPick = firstPick, secondPick = secondPick },
-            slot => slot == GuestSlot);
+            slot => slot == GuestSlot, TravelTime);
+
+    // Seconds a message from the host takes to get here. Taking it off the countdown makes both devices
+    // start at the same moment.
+    private float TravelTime =>
+        NetworkManager.NetworkConfig.NetworkTransport.GetCurrentRtt(NetworkManager.ServerClientId) / 2000f;
 
     [Rpc(SendTo.NotServer)]
     private void GrabRefusedRpc() => match.Beys[GuestSlot].GetComponent<DraggableLauncher>().CancelAim();

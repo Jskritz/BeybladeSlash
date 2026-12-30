@@ -225,7 +225,7 @@ def scratch_hard(rng):
     return mix / np.abs(mix).max()
 
 
-# ----- The end of a match: drums and brass, like the last bell of a title fight -----
+# ----- The start and end of a match: drums and brass, like the last bell of a title fight -----
 
 
 def drum(rng, pitch, length):
@@ -266,6 +266,18 @@ def place(length, *parts):
         piece = samples[:len(out) - first]
         out[first:first + len(piece)] += level * piece / np.abs(samples).max()
     return fade_edges(out, release=0.05)
+
+
+def count(rng):
+    """A number of the countdown: a drum with a short brass stab."""
+    return place(0.6, (0, 1.0, drum(rng, 65, 0.5)), (0, 0.6, brass((146.8, 220.0, 293.7), 0.3)))
+
+
+def go(rng):
+    """Play starts: the same hit, higher and held."""
+    return place(1.2,
+                 (0, 1.0, drum(rng, 55, 1.0)), (0, 0.8, brass((220.0, 293.7, 440.0, 587.3), 1.0)),
+                 (0, 0.2, plate(0.9, 880, 0.4)))
 
 
 def finish(rng):
@@ -410,7 +422,7 @@ if __name__ == "__main__":
     save("wall", wall(rng))
     save("scratch", scratch(rng))
     save("scratch_hard", scratch_hard(rng))
-    for sound in (finish, shutter, winner, rustle, draw):
+    for sound in (count, go, finish, shutter, winner, rustle, draw):
         save(sound.__name__, sound(np.random.default_rng(11)), peak=0.8)
     save("power_ready", power_ready(), peak=0.3)
     save("power_tortoise", power_tortoise(np.random.default_rng(26)), peak=0.85)

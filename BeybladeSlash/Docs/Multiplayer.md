@@ -19,6 +19,8 @@ Two players, one of them hosting. Netcode for GameObjects, connected through Uni
 | Own bey | `DraggableLauncher` calls `BeyLauncher` | `DraggableLauncher` sends grab and release to the host |
 | Drawing | local simulation | about 0.05 s behind the newest snapshot, to stay smooth |
 
+- Each device runs its own countdown. The joining player's is shortened by the time the last pick took to
+  arrive, so both start at the same moment. The host refuses grabs until its own is over.
 - The host checks every command: a bey can only be grabbed below the speed threshold, and only by its owner.
 - A hit from the other bey cancels a hold. A release still launches, on top of the movement from the hit, if the
   player let go no later than `BeyLauncher.hitReleaseGrace` (0.1 s) after seeing the hit. The joining player's release
@@ -32,3 +34,4 @@ Code is in `Assets/Scripts/Online`. The scene has one extra object, `NetworkMatc
 `Assets/Resources/StartMenu.prefab`, added at start-up. A loaded match waits until it is told
 which beys are played on this device, which
 `GameManager` does once both beasts are picked.
+Then it counts down three seconds, and nobody can grab before "GO".
