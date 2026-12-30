@@ -1,6 +1,6 @@
 """Builds the game's sound effects. Run from the repository root: python Tools/make_sounds.py
 
-The clash is mixed from free recordings, so building it needs ffmpeg and a connection.
+The clash is built from free recordings, so building it needs ffmpeg and a connection.
 """
 import subprocess
 import tempfile
@@ -78,13 +78,6 @@ def recording(path, speed):
     return np.interp(np.arange(0, len(samples) - 1, speed), np.arange(len(samples)), samples)
 
 
-def band(samples, low, high):
-    spectrum = np.fft.rfft(samples)
-    frequency = np.fft.rfftfreq(len(samples), 1 / RATE)
-    spectrum *= 1 / (1 + (low / np.maximum(frequency, 1)) ** 4) / (1 + (frequency / high) ** 6)
-    return np.fft.irfft(spectrum, len(samples))
-
-
 def steady(rng, samples, count):
     """Overlapping grains from the loudest parts of a recording, so that it scratches without pauses."""
     size = int(0.12 * RATE)
@@ -97,28 +90,72 @@ def steady(rng, samples, count):
     return out[:count] / np.abs(out[:count]).max()
 
 
-def clash(seconds=0.6):
-    """A hit, then both beys scraping against each other, getting duller as it dies away."""
-    t = times(seconds)
+# The clash's shape over time, measured from the reference Joshua picked: loudness, then the level
+# in dB of each frequency band. Only these numbers come from it, none of its audio.
+BANDS = [50, 200, 500, 1000, 2000, 3000, 4500, 6500, 9000, 13000, 18000]
+SHAPE = [
+    # seconds, loudness, band levels
+    (0.00, 0.30, -40, -48, -53, -55, -57, -62, -60, -60, -66, -72),
+    (0.10, 0.90, -35, -44, -43, -47, -46, -46, -48, -52, -52, -54),
+    (0.20, 0.97, -41, -43, -43, -43, -45, -43, -43, -44, -43, -48),
+    (0.30, 0.95, -37, -48, -48, -45, -45, -44, -45, -45, -45, -44),
+    (0.40, 0.90, -39, -45, -46, -43, -41, -40, -39, -47, -50, -54),
+    (0.55, 1.00, -38, -47, -50, -46, -41, -40, -41, -47, -50, -57),
+    (0.70, 0.85, -37, -48, -47, -45, -45, -41, -43, -49, -54, -61),
+    (0.82, 0.80, -34, -52, -51, -49, -48, -46, -50, -51, -60, -66),
+    (0.95, 0.55, -37, -52, -54, -53, -52, -50, -54, -59, -62, -68),
+    (1.08, 0.00, -45, -60, -68, -69, -72, -71, -68, -72, -73, -76),
+]
+# Where the screeching tones inside the grind sit over time
+TONES = [
+    ([0.0, 0.2, 0.35, 0.5, 0.7, 1.08], [2900, 3200, 5400, 3000, 4600, 3400]),
+    ([0.0, 0.2, 0.45, 0.6, 0.85, 1.08], [2100, 2300, 3400, 3800, 2750, 2700]),
+]
+
+
+def shaped(samples, t):
+    """Gives a texture the measured balance of frequencies at every moment."""
+    size, hop = 2048, 512
+    window = np.hanning(size)
+    frequency = np.fft.rfftfreq(size, 1 / RATE)
+    members = [(frequency >= low) & (frequency < high) for low, high in zip(BANDS, BANDS[1:])]
+    centres = np.log([np.sqrt(low * high) for low, high in zip(BANDS, BANDS[1:])])
+    moments = [row[0] for row in SHAPE]
+    padded = np.pad(samples, size)
+    out = np.zeros(len(padded))
+    for first in range(0, len(padded) - size, hop):
+        spectrum = np.fft.rfft(padded[first:first + size] * window)
+        now = (first - size / 2) / RATE
+        gains = []
+        for band, inside in enumerate(members):
+            target = 10 ** (np.interp(now, moments, [row[band + 2] for row in SHAPE]) / 10)
+            gains.append(np.sqrt(target / (np.sum(np.abs(spectrum[inside]) ** 2) + 1e-9)))
+        spectrum *= np.interp(np.log(np.maximum(frequency, 1)), centres, gains) * (frequency >= BANDS[0])
+        out[first:first + size] += np.fft.irfft(spectrum, size) * window
+    out = out[size:size + len(t)]
+    # Follow the measured loudness exactly
+    power = np.sqrt(np.convolve(out ** 2, np.ones(size) / size, "same")) + 1e-9
+    return out / power * np.interp(t, moments, [row[1] for row in SHAPE])
+
+
+def clash(rng):
+    """Both beys grinding against each other: a quick swell, a long harsh scrape and a fade."""
+    t = times(SHAPE[-1][0])
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
-        scrapes = []
+        texture = np.zeros(len(t))
         for number, speed in [(2, 2.3), (5, 1.7), (7, 2.8)]:
             path = download(work, "scrapes.zip", f"scrape-{number}.wav")
-            scrapes.append(steady(np.random.default_rng(4), recording(path, speed * 1.12), len(t)))
-        path = download(work, "sword_clash_-_starninjas_0.zip", "sword_clash.6.ogg")
-        hit = recording(path, 1.12)[:int(0.18 * RATE)]
-    # A short rise takes the edge off the strike
-    hit = fade_edges(hit * np.linspace(1, 0, len(hit)) ** 2, attack=0.012)
-    grind = sum(scrapes)
-    grind *= np.minimum(1, (seconds - t) / (0.45 * seconds)) / np.abs(grind).max()
-    grind[:len(hit)] += 0.45 * hit
-    # The top end closes over the clip, so that it doesn't finish on a high note
-    close = np.clip(t / (0.7 * seconds), 0, 1)
-    mix = band(grind, 170, 7000) * (1 - close) + band(grind, 170, 2800) * close
-    # Held back at first, so that the opening doesn't jump out over the scrape
-    swell = np.interp(t, [0, 0.2], [0.55, 1])
-    return fade_edges(np.tanh(2.2 * mix / np.abs(mix).max()) * swell, attack=0.008, release=0.05)
+            texture += steady(rng, recording(path, speed), len(t))
+    # A little noise fills the bands the recordings barely reach
+    texture += 0.5 * noise(rng, len(t), 60, 14000)
+    mix = shaped(texture, t)
+    screeching = np.zeros(len(t))
+    for moments, pitches in TONES:
+        tremble = 1 + 0.03 * noise(rng, len(t), 30, 120)
+        screeching += np.sin(phase(np.interp(t, moments, pitches) * tremble))
+    mix += 0.25 * screeching * np.interp(t, [row[0] for row in SHAPE], [row[1] for row in SHAPE])
+    return fade_edges(np.tanh(1.8 * mix / np.abs(mix).max()), attack=0.008, release=0.08)
 
 
 def clink(rng):
@@ -181,7 +218,7 @@ def save(name, samples, peak=0.9):
 if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
     # The same sounds on every run. Each seed is fixed to the take that was picked by ear.
-    save("clash", clash(), peak=0.75)
+    save("clash", clash(np.random.default_rng(4)), peak=0.75)
     save("clash_light", clink(np.random.default_rng(3)), peak=0.75)
     rng = np.random.default_rng(7)
     rng.standard_normal(6 * len(times(0.5)))  # this take of the three below starts here
