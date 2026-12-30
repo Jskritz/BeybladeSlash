@@ -11,8 +11,7 @@ Change the script and run it to redraw. Unity keeps the import settings.
 - `Assets/Settings/BeyFeelSettings.asset` tunes spin, wind-up lean, squash and effects. It changes looks only,
   and changes made in Play mode are kept.
 - Each `Assets/Settings/*Design.asset` holds one bey's look and no gameplay values.
-- `BeyPowerView` shows the power on the bey: light and wind gather while it is held, burst when ready, and stay
-  while the power is at work. It is tuned in `BeyFeelSettings`.
+- `BeyPowerView` shows the gauge and the power on the bey. See `Beasts.md`.
 
 The blade tips reach 8% past the solid collider, set by the scale of `CharacterVisual` in `Character.prefab`.
 

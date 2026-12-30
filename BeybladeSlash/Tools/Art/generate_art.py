@@ -240,6 +240,132 @@ def burst():
                                              np.clip((0.99 - r) / 0.02, 0, 1)))
 
 
+SPIRIT = 512
+
+
+def spirit(name):
+    """The beast itself, flashed over its bey as the power is unleashed: a white cel drawing with
+    dark cuts, tinted to the beast's colour in game. Points are in percent of the half size, y up."""
+    img = canvas(SPIRIT)
+    d = ImageDraw.Draw(img)
+    white, shade, cut = (255, 255, 255, 255), (255, 255, 255, 150), (0, 0, 0, 0)
+
+    def at(x, y):
+        return ((100 + x) * SPIRIT * SS / 200, (100 - y) * SPIRIT * SS / 200)
+
+    def shape(points, fill=white):
+        d.polygon([at(*p) for p in points], fill=fill)
+
+    def both(points, fill=white):
+        shape(points, fill)
+        shape([(-x, y) for x, y in points], fill)
+
+    def stroke(points, start, end, fill=white):
+        """A line that tapers from one width to the other along a smooth curve through the points."""
+        pad = [points[0]] + points + [points[-1]]
+        path = []
+        for i in range(1, len(pad) - 2):
+            p0, p1, p2, p3 = pad[i - 1:i + 3]
+            for k in range(150):
+                t = k / 150
+                path.append(tuple(0.5 * (2 * p1[j] + (p2[j] - p0[j]) * t
+                                         + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t
+                                         + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t ** 3) for j in (0, 1)))
+        path.append(points[-1])
+        for i, p in enumerate(path):
+            w = (start + (end - start) * i / (len(path) - 1)) * SPIRIT * SS / 400
+            x, y = at(*p)
+            d.ellipse([x - w, y - w, x + w, y + w], fill=fill)
+
+    globals()["spirit_" + name.lower()](shape, both, stroke, white, shade, cut)
+    return shrink(img)
+
+
+def spirit_dragon(shape, both, stroke, white, shade, cut):
+    """A serpent coiling up out of the bey, horned head to the front."""
+    body = [(-16, -92), (34, -82), (66, -54), (50, -20), (-6, -14), (-58, -4), (-70, 30), (-46, 58),
+            (-10, 58), (10, 40)]
+    stroke(body, 2, 27)
+    stroke(body[2:], 3, 4, cut)  # a seam along the belly
+    for i, (x, y, dx, dy) in enumerate([(56, -63, 16, -10), (54, -28, 14, 10), (18, -10, 0, 18),
+                                        (-30, -2, -4, 17), (-68, 12, -18, 2), (-66, 46, -15, 12),
+                                        (-34, 66, -4, 17)]):  # fins along the back
+        shape([(x - dy * 0.45, y + dx * 0.45), (x + dx, y + dy), (x + dy * 0.45, y - dx * 0.45)])
+    # Head in profile, jaws open to the right
+    shape([(-4, 62), (10, 74), (34, 72), (50, 60), (78, 56), (86, 46), (62, 42), (40, 44), (26, 36),
+           (2, 34), (-6, 46)])
+    shape([(22, 34), (42, 34), (72, 26), (58, 18), (36, 20), (14, 26)])
+    for x in (46, 58, 70):
+        shape([(x - 4, 44), (x, 35), (x + 3, 43)])
+    stroke([(8, 68), (-12, 84), (-40, 92)], 9, 1)
+    stroke([(24, 70), (16, 88), (-2, 98)], 8, 1)
+    stroke([(72, 52), (88, 70), (74, 86), (56, 84)], 4, 1)
+    stroke([(62, 20), (80, 4), (72, -14), (90, -22)], 4, 1)
+    shape([(24, 62), (40, 60), (34, 52)], cut)
+
+
+def spirit_tiger(shape, both, stroke, white, shade, cut):
+    """A roaring head, face on."""
+    both([(0, 62), (26, 58), (40, 72), (66, 82), (68, 52), (60, 40), (76, 22), (68, 16), (92, -6),
+          (72, -10), (82, -36), (58, -34), (60, -58), (38, -54), (28, -80), (0, -92)])
+    both([(46, 62), (60, 72), (60, 52)], cut)
+    both([(10, 14), (44, 30), (38, 12), (18, 6)], cut)         # eyes
+    both([(19, 13), (30, 18), (27, 10)])
+    both([(0, 34), (6, 60), (0, 57)], cut)                      # brow stripes
+    both([(10, 36), (30, 54), (16, 38)], cut)
+    both([(44, 6), (74, 10), (48, -2)], cut)                    # cheek stripes
+    both([(48, -12), (80, -22), (48, -20)], cut)
+    both([(40, -28), (58, -46), (36, -35)], cut)
+    shape([(-13, -6), (13, -6), (0, -18)], cut)                 # nose
+    shape([(-2, -17), (2, -17), (2, -28), (-2, -28)], cut)
+    shape([(0, -27), (32, -36), (24, -64), (0, -74), (-24, -64), (-32, -36)], cut)  # open mouth
+    both([(10, -30), (22, -34), (15, -52)])                     # fangs
+    both([(8, -68), (17, -64), (13, -50)])
+    for y, reach in ((-14, 98), (-26, 94)):
+        stroke([(36, y), (66, y - 2), (reach, y - 14)], 2.5, 0.5)
+        stroke([(-36, y), (-66, y - 2), (-reach, y - 14)], 2.5, 0.5)
+
+
+def spirit_bird(shape, both, stroke, white, shade, cut):
+    """Wings flung up, tail streaming down like flames."""
+    # Each wing is one solid fan with a ragged edge of feathers
+    both([(4, 14), (24, 40), (54, 58), (80, 72), (98, 94), (92, 62), (74, 50), (98, 52), (84, 30), (62, 26),
+          (90, 20), (72, 2), (50, 6), (72, -10), (52, -20), (30, -8), (8, -18)])
+    for a, b in [((12, 16), (74, 56)), ((14, 6), (70, 30)), ((14, -4), (56, 2))]:
+        stroke([a, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 6), b], 7, 0.5, cut)
+    for side in (1, -1):
+        stroke([(side * 6, -20), (side * 30, -46), (side * 24, -70), (side * 52, -94)], 17, 0.5)
+    stroke([(0, -18), (-8, -54), (10, -74), (-4, -100)], 22, 0.5)
+    shape([(0, 22), (15, 4), (10, -18), (0, -34), (-10, -18), (-15, 4)])
+    stroke([(0, 8), (-9, 28), (-2, 48), (10, 58)], 18, 13)
+    shape([(-2, 58), (10, 72), (28, 62), (46, 46), (22, 50), (6, 46)])  # head and hooked beak
+    stroke([(8, 68), (-8, 84), (-30, 82)], 9, 0.5)
+    stroke([(12, 70), (6, 90), (-12, 99)], 9, 0.5)
+    shape([(11, 63), (22, 61), (15, 55)], cut)
+
+
+def spirit_tortoise(shape, both, stroke, white, shade, cut):
+    """The Black Tortoise seen head on, with its snake wound over the shell."""
+    dome = [(-76, -28), (-68, 4), (-48, 28), (-18, 42), (18, 42), (48, 28), (68, 4), (76, -28)]
+    shape(dome + [(60, -40), (-60, -40)])
+    for points in ([(-20, 24), (20, 24), (34, -2), (20, -28), (-20, -28), (-34, -2)],):
+        for a, b in zip(points, points[1:] + points[:1]):
+            stroke([a, b], 4.5, 4.5, cut)
+    for a, b in [((-20, 24), (-28, 36)), ((20, 24), (28, 36)), ((34, -2), (68, 0)), ((-34, -2), (-68, 0)),
+                 ((20, -28), (26, -40)), ((-20, -28), (-26, -40))]:
+        stroke([a, b], 4, 4, cut)
+    both([(62, -36), (88, -30), (80, -46), (48, -42)])          # rim spikes
+    both([(30, -44), (58, -44), (66, -72), (50, -74), (44, -64), (36, -74), (26, -66)])  # legs
+    shape([(-22, -42), (22, -42), (26, -62), (14, -80), (-14, -80), (-26, -62)])         # head
+    both([(6, -56), (19, -52), (14, -63)], cut)
+    stroke([(-15, -71), (0, -68), (15, -71)], 2.5, 2.5, cut)
+    snake = [(-92, -58), (-84, -12), (-62, 26), (-26, 30), (6, 50), (44, 54), (60, 74), (38, 90), (12, 80)]
+    stroke(snake, 19, 19, cut)
+    stroke(snake, 1, 13)
+    shape([(18, 88), (2, 96), (-22, 84), (-8, 80), (-20, 70), (4, 68), (18, 74)])
+    shape([(-1, 86), (8, 88), (5, 82)], cut)
+
+
 def gloss():
     """Fixed light from the top left. It does not turn with the bey, which sells the spin."""
     def alpha(r, a):
@@ -522,6 +648,7 @@ def main():
         save(body, ART / "Beys" / f"{name}Body.png")
         save(spin_blur(body, 360 / style["blades"] * 0.6), ART / "Beys" / f"{name}Blur.png")
         save(silhouette(body), ART / "Beys" / f"{name}Flash.png")
+        save(spirit(name), ART / "Beys" / f"{name}Spirit.png")
     save(aura(), ART / "Beys" / "Aura.png")
     save(streaks(), ART / "Beys" / "Streaks.png")
     save(wind(), ART / "Beys" / "Wind.png")

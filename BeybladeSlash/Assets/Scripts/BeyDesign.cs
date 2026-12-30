@@ -12,6 +12,9 @@ public class BeyDesign : ScriptableObject
     [Tooltip("White silhouette of the body, flashed on impact")]
     public Sprite flash;
 
-    [Tooltip("Colour of the aura, trail and wind-up sparks")]
+    [Tooltip("The beast, flashed over the bey as its power is unleashed. White, tinted in game.")]
+    public Sprite spirit;
+
+    [Tooltip("Colour of the aura, trail, wind-up sparks and power")]
     public Color energyColor = Color.white;
 }

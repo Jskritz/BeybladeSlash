@@ -15,4 +15,5 @@ MonoBehaviour:
   body: {fileID: 21300000, guid: fc2cec3662c7baa49bd6274723a50e01, type: 3}
   blur: {fileID: 21300000, guid: 4ed3395f5eac72f4ba6abd574f87c68a, type: 3}
   flash: {fileID: 21300000, guid: 6c0a035539a4e10419eb4450d656a298, type: 3}
+  spirit: {fileID: 21300000, guid: 75a2cf337b685ffcb1bf4de588ff84e4, type: 3}
   energyColor: {r: 1, g: 0.32, b: 0.24, a: 1}

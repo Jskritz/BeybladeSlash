@@ -69,6 +69,7 @@ public class BeyView : MonoBehaviour
         flash.sprite = design.flash;
         trail.startColor = WithAlpha(design.energyColor, 0.6f);
         trail.endColor = WithAlpha(design.energyColor, 0f);
+        powerView.Dress(design);
     }
 
     public void Apply(in BeyMotion latest) => motion = latest;
@@ -118,7 +119,7 @@ public class BeyView : MonoBehaviour
         UpdateSquash(spinDt);
         UpdateEffects(dt, speed, charge);
         UpdateSparks(dt, charge);
-        powerView.Draw(motion.powerGauge, motion.powerCharge, motion.isPowered, design.energyColor, dt);
+        powerView.Draw(motion.powerGauge, motion.powerCharge, motion.isPowered, dt);
     }
 
     private void UpdateSpin(float dt, float speed, float charge)
