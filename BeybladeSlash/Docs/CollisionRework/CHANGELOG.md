@@ -27,12 +27,7 @@ Values the game used (the `MainGame` scene overrides some `Character.prefab` val
 | Rigidbody2D interpolation | None | None |
 | Rigidbody2D linear damping | 1 | 1 |
 
-Test files:
-
-- `playtest-harness.cs`: runs scripted collisions in Play mode (it sets velocities directly, so mouse input is not tested).
-- `analyze.py`: summarises a result file.
-- `results/baseline.csv` and `results/baseline.txt`: the unchanged game.
-- `results/test-fix-prototype.csv`: the earlier temporary test (bounciness 0.85, friction 0, no pause, no boost). It has no maximum-speed runs.
+The playtest harness and its result files, named below, were removed once the rework was done. They are in the git history.
 
 Problems seen in the baseline:
 

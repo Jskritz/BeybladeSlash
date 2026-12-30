@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text.RegularExpressions;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -181,7 +179,6 @@ public class NetworkMatch : NetworkBehaviour
 
     private void BecomeGuest()
     {
-        TryDelayFromAddress();
         match.IsRemote = true;
         match.RematchOverride = () => RematchRpc();
         match.PickOverride = beast => PickRpc(beast);
@@ -197,14 +194,6 @@ public class NetworkMatch : NetworkBehaviour
 
         hostCommands = new HostCommands(this);
         match.Beys[GuestSlot].GetComponent<DraggableLauncher>().Commands = hostCommands;
-    }
-
-    // For comparing how online play feels: a web page opened with ?delay=0 (in seconds) uses that playback delay
-    private void TryDelayFromAddress()
-    {
-        Match setting = Regex.Match(Application.absoluteURL, @"[?&]delay=(\d*\.?\d+)");
-        if (setting.Success)
-            playback.Delay = double.Parse(setting.Groups[1].Value, CultureInfo.InvariantCulture);
     }
 
     [Rpc(SendTo.NotServer)]

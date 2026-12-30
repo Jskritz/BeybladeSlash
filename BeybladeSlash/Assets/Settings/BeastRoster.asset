@@ -17,5 +17,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c13294178d4a5ba3999559c94ac101f0, type: 2}
   - {fileID: 11400000, guid: 7d4b6009270f5f33b37a1241b87f58d7, type: 2}
   - {fileID: 11400000, guid: 6c965123ce9f56fe89a400fce807d735, type: 2}
-  powerChargeDistance: 2
+  powerChargeDistance: 40
   powerHoldTime: 1.5

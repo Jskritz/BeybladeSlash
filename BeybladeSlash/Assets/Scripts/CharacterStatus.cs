@@ -38,7 +38,6 @@ public class CharacterStatus : MonoBehaviour
         durability -= loss;
         durability = Mathf.Max(0f, durability);
 
-        Debug.Log($"{name} takes {loss:0.0} damage");
         DurabilityLost?.Invoke(this, loss);
     }
 }
