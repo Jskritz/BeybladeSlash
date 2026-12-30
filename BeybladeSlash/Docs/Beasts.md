@@ -6,7 +6,7 @@ from the rest.
 ## Using a power
 
 - A hidden gauge fills with the distance the bey travels, whatever moved it, except while its power is at work.
-- With a full gauge, hold the bey for 2 seconds and release. The power lasts until the bey stops or is grabbed again.
+- With a full gauge, hold the bey for 1.5 seconds and release. The power lasts until the bey stops or is grabbed again.
 - Releasing sooner launches normally and keeps the gauge. A hit cancels the hold and keeps it too.
 - It all shows on the bey, to both players. A faint aura appears when the gauge is nearly full and breathes once it
   is. Wind gathers on a held bey. `BeyPowerView` draws this, tuned in `BeyFeelSettings`.

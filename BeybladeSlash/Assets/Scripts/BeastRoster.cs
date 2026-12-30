@@ -10,7 +10,7 @@ public class BeastRoster : ScriptableObject
     [Min(1f)] public float powerChargeDistance = 40f;
 
     [Tooltip("Seconds a bey with a full gauge must be held for its launch to carry the power")]
-    [Min(0.1f)] public float powerHoldTime = 2f;
+    [Min(0.1f)] public float powerHoldTime = 1.5f;
 
     // An index from another device can't be trusted to be in range
     public Beast Get(int index) => beasts[Mathf.Clamp(index, 0, beasts.Length - 1)];
