@@ -6,13 +6,15 @@ using UnityEngine;
 // unevenly. Events wait for the same moment, so that sparks appear where the beys are drawn.
 public class SnapshotPlayback
 {
-    private const double Delay = 0.1;    // seconds behind the newest snapshot
     private const double MaxDrift = 0.5; // further off than this, jump instead of catching up
     private const float CatchUpRate = 2f;
 
     private readonly List<MatchSnapshot> snapshots = new List<MatchSnapshot>();
     private readonly Queue<(double time, Action play)> events = new Queue<(double, Action)>();
     private double clock;
+
+    // Seconds shown behind the newest snapshot
+    public double Delay { get; set; } = 0.1;
 
     // The host time currently being shown
     public double Clock => clock;
