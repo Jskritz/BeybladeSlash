@@ -14,6 +14,7 @@ public class GameSounds : MonoBehaviour
     private AudioSource scratchHardSource;
     private AudioSource endSource;
     private AudioSource rustleSource;
+    private AudioSource powerSource;
     private DraggableLauncher[] launchers;
     private bool isArenaCovered; // the win window hides the beys, so their hits are no longer heard
     private float scratchLevel; // 0 silent to 1 fully faded in
@@ -29,6 +30,7 @@ public class GameSounds : MonoBehaviour
         scratchHardSource = CreateLoop(settings.scratchHard);
         endSource = CreateSource(null);
         rustleSource = CreateSource(settings.rustle);
+        powerSource = CreateSource(null);
         launchers = match.Beys.Select(bey => bey.GetComponent<DraggableLauncher>()).ToArray();
     }
 
@@ -39,6 +41,7 @@ public class GameSounds : MonoBehaviour
         CharacterStatus.DurabilityLost += NoteDamage;
         ExplosionBounce.WallHit += PlayWallHit;
         MatchEndScreen.Cued += PlayMatchEnd;
+        BeyPowerView.Cued += PlayPower;
     }
 
     private void OnDisable()
@@ -47,6 +50,7 @@ public class GameSounds : MonoBehaviour
         CharacterStatus.DurabilityLost -= NoteDamage;
         ExplosionBounce.WallHit -= PlayWallHit;
         MatchEndScreen.Cued -= PlayMatchEnd;
+        BeyPowerView.Cued -= PlayPower;
     }
 
     private void NoteClash(Vector2 point, Vector2 normal, float impactSpeed) => clashSpeed = impactSpeed;
@@ -77,6 +81,18 @@ public class GameSounds : MonoBehaviour
 
         float strength = Mathf.Clamp01(impactSpeed / settings.wallFullSpeed);
         PlayHit(wallSource, settings.wall, settings.wallVolume * Mathf.Lerp(settings.wallQuietest, 1f, strength));
+    }
+
+    // Layered, so that one bey's power doesn't cut off the other's
+    private void PlayPower(BeyPowerCue cue, BeyDesign design)
+    {
+        if (isArenaCovered)
+            return;
+
+        if (cue == BeyPowerCue.Ready)
+            powerSource.PlayOneShot(settings.powerReady, settings.powerReadyVolume);
+        else
+            powerSource.PlayOneShot(design.powerSound, settings.powerVolume);
     }
 
     // These are layered, so that each rings out under the next

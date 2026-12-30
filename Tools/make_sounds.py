@@ -1,6 +1,6 @@
 """Builds the game's sound effects. Run from the repository root: python Tools/make_sounds.py
 
-The clash is built from free recordings, so building it needs ffmpeg and a connection.
+Several are built from free recordings (see CREDITS.txt), so building them needs ffmpeg and a connection.
 """
 import subprocess
 import tempfile
@@ -13,6 +13,7 @@ import numpy as np
 
 RATE = 44100
 PACKS = "https://opengameart.org/sites/default/files/"
+PREVIEWS = "https://cdn.freesound.org/previews/"
 OUTPUT = Path(__file__).resolve().parent.parent / "BeybladeSlash" / "Assets" / "Audio"
 
 
@@ -58,14 +59,18 @@ def chop(angle, depth):
     return 1 - depth + depth * (0.5 + 0.5 * np.cos(angle)) ** 3
 
 
+def fetch(url, file):
+    """Downloads a file once."""
+    if not file.exists():
+        request = urllib.request.Request(url, headers={"User-Agent": "sound-builder"})
+        with urllib.request.urlopen(request) as response:
+            file.write_bytes(response.read())
+    return file
+
+
 def download(work, pack, member):
     """One recording out of a free (CC0) pack on opengameart.org."""
-    archive = work / pack
-    if not archive.exists():
-        request = urllib.request.Request(PACKS + pack, headers={"User-Agent": "sound-builder"})
-        with urllib.request.urlopen(request) as response:
-            archive.write_bytes(response.read())
-    with zipfile.ZipFile(archive) as files:
+    with zipfile.ZipFile(fetch(PACKS + pack, work / pack)) as files:
         return files.extract(member, work)
 
 
@@ -302,6 +307,90 @@ def draw(rng):
     return place(3.0, (0, 0.8, drum(rng, 45, 0.8)), (0, 0.6, wind))
 
 
+# ----- Beast powers: soft hum when one is ready, then each beast's own sound as it appears -----
+
+
+def curve(t, moments, values):
+    return np.interp(t, moments, values)
+
+
+def unit(samples):
+    return samples / np.abs(samples).max()
+
+
+def freed(work, path, speed, length, attack, release):
+    """The start of a free (CC0) recording's preview on freesound.org, with soft ends."""
+    samples = recording(str(fetch(PREVIEWS + path, work / path.split("/")[-1])), speed)
+    return fade_edges(samples[:int(length * RATE)].copy(), attack, release)
+
+
+def hall(rng, samples, length, amount):
+    """A short echoing space around a sound."""
+    t = times(length)
+    tail = noise(rng, len(t), 200, 6000) * np.exp(-t / (length / 5))
+    count = len(samples) + len(t)
+    wet = np.fft.irfft(np.fft.rfft(samples, count) * np.fft.rfft(tail, count), count)
+    return np.pad(unit(samples), (0, len(t))) + amount * unit(wet)
+
+
+def lowpass(samples, cutoff):
+    """Takes the hiss off a recording."""
+    spectrum = np.fft.rfft(samples)
+    spectrum *= 1 / (1 + (np.fft.rfftfreq(len(samples), 1 / RATE) / cutoff) ** 4)
+    return np.fft.irfft(spectrum, len(samples))
+
+
+def power_ready():
+    """A gauge is full: a low, soft hum that swells and settles."""
+    t = times(1.1)
+    hum = sum(level * np.sin(2 * np.pi * f * t) for f, level in
+              [(98, 1.0), (98.9, 0.8), (196, 0.45), (294.6, 0.22), (392, 0.08)])
+    return unit(hum) * curve(t, [0, 0.35, 0.6, 1.1], [0, 1, 0.85, 0]) ** 1.5
+
+
+def power_dragon(work):
+    """A breath of wind that starts with a push."""
+    air = lowpass(freed(work, "449/449996_3217484-hq.mp3", 0.85, 1.0, 0.04, 0.45), 3500)
+    t = times(len(air) / RATE)[:len(air)]
+    return air * (1 + 1.2 * np.exp(-((t - 0.08) / 0.06) ** 2))
+
+
+def power_tiger(rng, work):
+    """Three claw swipes through the air. No metal and no grinding, unlike the clash."""
+    def slash(name, speed):
+        swish = recording(download(work, "swishes.zip", f"swishes/{name}.wav"), speed)
+        t = times(0.22)
+        rip = noise(rng, len(t), 2500, 9000) * curve(t, [0, 0.066, 0.22], [0, 1, 0]) ** 2
+        return place(0.3, (0, 1.0, swish), (0.01, 0.9, rip)) * np.abs(swish).max()
+
+    first, second = slash("swish-10", 0.65), slash("swish-11", 0.7)
+    swipes = place(0.6, (0, 1.0, first), (0.13, 1.0, second), (0.26, 1.0, first))
+    return hall(rng, swipes, 0.35, 0.15)
+
+
+def power_bird(work):
+    """A rush of fire that bursts and dies down."""
+    rush = freed(work, "267/267887_5025429-hq.mp3", 1.0, 1.19, 0.01, 0.3)
+    ball = freed(work, "683/683179_2578040-hq.mp3", 1.0, 1.3, 0.005, 0.5)
+    burst = freed(work, "539/539972_12029332-hq.mp3", 1.0, 0.7, 0.005, 0.2)
+    return place(1.35, (0, 0.8, rush), (0.05, 1.0, ball), (0.05, 0.6, burst))
+
+
+def power_tortoise(rng):
+    """A mountain settling: a ground-shaking thud, stone grit, and a deep shell-like bell."""
+    t = times(1.4)
+    rumble = noise(rng, len(t), 30, 160) * curve(t, [0, 0.05, 1.4], [0, 1, 0])
+    gong = sum(level * np.sin(2 * np.pi * f * t) * np.exp(-t / d)
+               for f, level, d in [(98, 0.8, 0.7), (233, 0.8, 0.6), (371, 0.7, 0.5), (587, 0.5, 0.35), (911, 0.3, 0.25)])
+    gong *= 1 + 0.25 * np.sin(2 * np.pi * 6 * t)
+    g = times(0.35)
+    stone = noise(rng, len(g), 200, 2500) * np.exp(-g / 0.07) * (0.4 + 0.6 * np.abs(noise(rng, len(g), 20, 70)))
+    # Driven hard, so that the low notes still carry on a phone's speaker
+    thud = np.tanh(3 * unit(drum(rng, 62, 1.0)))
+    mix = place(1.5, (0, 0.45, thud), (0, 0.9, stone), (0.02, 1.0, fade_edges(gong, 0.01, 0.2)), (0, 0.2, rumble))
+    return np.tanh(2 * unit(mix))
+
+
 def save(name, samples, peak=0.9):
     pcm = (samples / np.abs(samples).max() * peak * 32767).astype("<i2")
     with wave.open(str(OUTPUT / f"{name}.wav"), "wb") as file:
@@ -323,3 +412,10 @@ if __name__ == "__main__":
     save("scratch_hard", scratch_hard(rng))
     for sound in (finish, shutter, winner, rustle, draw):
         save(sound.__name__, sound(np.random.default_rng(11)), peak=0.8)
+    save("power_ready", power_ready(), peak=0.3)
+    save("power_tortoise", power_tortoise(np.random.default_rng(26)), peak=0.85)
+    with tempfile.TemporaryDirectory() as folder:
+        work = Path(folder)
+        save("power_dragon", power_dragon(work), peak=0.85)
+        save("power_tiger", power_tiger(np.random.default_rng(31), work), peak=0.85)
+        save("power_bird", power_bird(work), peak=0.85)

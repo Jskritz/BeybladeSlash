@@ -19,3 +19,4 @@ MonoBehaviour:
   seal: {fileID: 2800000, guid: ad03d4ff2fb851e1ac421be62223b634, type: 3}
   trailStyle: 3
   energyColor: {r: 0.62, g: 0.44, b: 1, a: 1}
+  powerSound: {fileID: 8300000, guid: 04cec9debdaa4a6a891f038203b17190, type: 3}

@@ -23,4 +23,7 @@ public class BeyDesign : ScriptableObject
 
     [Tooltip("Colour of the aura, trail, wind-up sparks and power")]
     public Color energyColor = Color.white;
+
+    [Tooltip("Heard as the beast appears over the bey")]
+    public AudioClip powerSound;
 }

@@ -45,6 +45,12 @@ public class SoundSettings : ScriptableObject
     [Range(0f, 1f)] public float endVolume = 0.6f;
     [Range(0f, 1f)] public float rustleVolume = 0.35f;
 
+    [Header("Beast powers (each beast's own sound is on its design)")]
+    [Tooltip("A gauge has filled")]
+    public AudioClip powerReady;
+    [Range(0f, 1f)] public float powerReadyVolume = 0.8f;
+    [Range(0f, 1f)] public float powerVolume = 0.6f;
+
     [Header("Variation")]
     [Tooltip("How far a hit's pitch can stray, so that repeats don't sound identical")]
     [Range(0f, 0.2f)] public float pitchJitter = 0.06f;

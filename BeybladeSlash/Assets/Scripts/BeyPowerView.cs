@@ -1,5 +1,7 @@
 using UnityEngine;
 
+public enum BeyPowerCue { Ready, Unleashed }
+
 // Shows a bey's power on the bey itself, in steps that are easy to tell apart:
 //   gauge nearly full   a small, faint aura
 //   gauge fills         a bright shine, settling into a small aura that breathes
@@ -9,6 +11,9 @@ using UnityEngine;
 //   power ended         all of that shrinks and fades away
 public class BeyPowerView : MonoBehaviour
 {
+    // For whatever goes along with the look, such as sound
+    public static event System.Action<BeyPowerCue, BeyDesign> Cued;
+
     [SerializeField] private BeyFeelSettings settings;
     [SerializeField] private SpriteRenderer glow;
     [SerializeField] private SpriteRenderer flames;
@@ -45,7 +50,10 @@ public class BeyPowerView : MonoBehaviour
 
         // A release can leave a moment between the full hold and the launch, which isn't a new flare
         if (isOn && unreadyTime > settings.powerFlareGap)
+        {
             flareAge = 0f;
+            Cued?.Invoke(BeyPowerCue.Unleashed, design);
+        }
         unreadyTime = isOn ? 0f : unreadyTime + dt;
         flareAge += dt;
         power = isOn ? 1f : Mathf.MoveTowards(power, 0f, dt / settings.powerFadeOutTime);
@@ -56,7 +64,10 @@ public class BeyPowerView : MonoBehaviour
 
         bool isFull = gauge >= 1f;
         if (isFull && !wasFull)
+        {
             fullAge = 0f;
+            Cued?.Invoke(BeyPowerCue.Ready, design);
+        }
         wasFull = isFull;
         fullAge += dt;
 

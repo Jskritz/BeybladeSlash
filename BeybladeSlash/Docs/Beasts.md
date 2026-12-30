@@ -28,6 +28,11 @@ gauge. The real value is 40.
 | Bird | Keeps its speed off walls and the other bey | 60% of the lost speed given back |
 | Tortoise | Takes less damage | 75% damage taken |
 
+## Sound
+
+A soft hum plays as either gauge fills, and each beast has its own sound as it appears (`BeyDesign.powerSound`).
+`BeyPowerView` cues both and `GameSounds` plays them.
+
 ## Tuning
 
 - `Assets/Settings/BeastRoster.asset`: the beasts on offer, the distance that fills the gauge and the hold time.

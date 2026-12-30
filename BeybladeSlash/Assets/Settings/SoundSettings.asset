@@ -35,4 +35,7 @@ MonoBehaviour:
   rustle: {fileID: 8300000, guid: 3f6b9699cbe3418bb4424b17cdad2fee, type: 3}
   endVolume: 0.6
   rustleVolume: 0.35
+  powerReady: {fileID: 8300000, guid: de9867c5962547dead2ba62db4539abf, type: 3}
+  powerReadyVolume: 0.8
+  powerVolume: 0.6
   pitchJitter: 0.06
