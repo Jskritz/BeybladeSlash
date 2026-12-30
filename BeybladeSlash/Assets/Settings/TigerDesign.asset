@@ -15,7 +15,7 @@ MonoBehaviour:
   body: {fileID: 21300000, guid: 259080d298ee54889b590809c5847365, type: 3}
   blur: {fileID: 21300000, guid: 8bcb54fd894451d2b8e7047d8f42cb94, type: 3}
   flash: {fileID: 21300000, guid: adb01a778910503e92e846419363504a, type: 3}
-  spirit: {fileID: 21300000, guid: 2106778c053a5319ae1df20e208f31a7, type: 3}
+  spirit: {fileID: 2800000, guid: 2106778c053a5319ae1df20e208f31a7, type: 3}
   seal: {fileID: 2800000, guid: 7f31b84891d85da28b9a29bc6f8bf8a5, type: 3}
   trailStyle: 1
   energyColor: {r: 1, g: 0.82, b: 0.3, a: 1}

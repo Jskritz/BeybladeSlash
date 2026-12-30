@@ -12,8 +12,8 @@ public class BeyDesign : ScriptableObject
     [Tooltip("White silhouette of the body, flashed on impact")]
     public Sprite flash;
 
-    [Tooltip("The beast, flashed over the bey as its power is unleashed. White, tinted in game.")]
-    public Sprite spirit;
+    [Tooltip("The earlier drawing of the beast, to compare with the seal. Stored like the seal.")]
+    public Texture2D spirit;
 
     [Tooltip("The coiled beast inked over the bey. Alpha is the drawing, red is when each part is inked.")]
     public Texture2D seal;

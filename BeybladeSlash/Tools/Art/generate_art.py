@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-from seals import seal
+from seals import order, seal
 
 ASSETS = Path(__file__).resolve().parents[2] / "Assets"
 ART = ASSETS / "Art"
@@ -236,18 +236,17 @@ def glow():
     return radial(256, lambda r, a: np.exp(-((r - 0.52) / 0.2) ** 2) * np.clip((1 - r) / 0.1, 0, 1))
 
 
-def burst():
-    """A thin shock ring with a soft inside edge, thrown out as a power becomes ready."""
-    return radial(BEY, lambda r, a: np.where(r < 0.94, np.clip((r - 0.62) / 0.32, 0, 1) ** 2,
-                                             np.clip((0.99 - r) / 0.02, 0, 1)))
-
-
 SPIRIT = 512
 
 
 def spirit(name):
-    """The beast itself, flashed over its bey as the power is unleashed: a white cel drawing with
-    dark cuts, tinted to the beast's colour in game. Points are in percent of the half size, y up."""
+    """The beast head on or in profile, the drawing to compare the coiled seal with. Points are in
+    percent of the half size, y up. Stored like a seal: coverage in alpha, inking time in red."""
+    paths = []
+
+    def record(points, width):
+        paths.append([width, [[x * 1.16, y * 1.16] for x, y in points]])  # seals.py counts to 116
+
     img = canvas(SPIRIT)
     d = ImageDraw.Draw(img)
     white, shade, cut = (255, 255, 255, 255), (255, 255, 255, 150), (0, 0, 0, 0)
@@ -257,6 +256,8 @@ def spirit(name):
 
     def shape(points, fill=white):
         d.polygon([at(*p) for p in points], fill=fill)
+        if fill != cut:
+            record(list(points) + [points[0]], 9)
 
     def both(points, fill=white):
         shape(points, fill)
@@ -278,9 +279,12 @@ def spirit(name):
             w = (start + (end - start) * i / (len(path) - 1)) * SPIRIT * SS / 400
             x, y = at(*p)
             d.ellipse([x - w, y - w, x + w, y + w], fill=fill)
+        if fill != cut:
+            record(path[::30] + [path[-1]], max(start, end) * 0.6 + 3)
 
     globals()["spirit_" + name.lower()](shape, both, stroke, white, shade, cut)
-    return shrink(img)
+    times = order(paths)
+    return Image.merge("RGBA", (times, times, times, shrink(img).getchannel("A")))
 
 
 def spirit_dragon(shape, both, stroke, white, shade, cut):
@@ -366,18 +370,6 @@ def spirit_tortoise(shape, both, stroke, white, shade, cut):
     stroke(snake, 1, 13)
     shape([(18, 88), (2, 96), (-22, 84), (-8, 80), (-20, 70), (4, 68), (18, 74)])
     shape([(-1, 86), (8, 88), (5, 82)], cut)
-
-
-def corona():
-    """Sharp spikes of light around an empowered bey, long and short by turns."""
-    def alpha(r, a):
-        out = np.zeros_like(r)
-        for count, reach, turn in ((7, 0.99, 0.0), (7, 0.78, math.pi / 7)):
-            d = np.abs(((a - turn) * count / (2 * math.pi) + 0.5) % 1.0 - 0.5) * 2   # 0 along a spike
-            edge = 0.50 + (reach - 0.50) * np.clip(1 - d / 0.45, 0, 1) ** 2.2
-            out = np.maximum(out, np.clip((edge - r) / 0.025, 0, 1) * np.clip((reach - r) / (reach - 0.45), 0, 1) ** 0.7)
-        return out * np.clip((r - 0.30) / 0.2, 0, 1)
-    return radial(BEY, alpha)
 
 
 def glint():
@@ -677,8 +669,6 @@ def main():
     save(streaks(), ART / "Beys" / "Streaks.png")
     save(wind(), ART / "Beys" / "Wind.png")
     save(glow(), ART / "Beys" / "Glow.png")
-    save(burst(), ART / "Beys" / "Burst.png")
-    save(corona(), ART / "Beys" / "Corona.png")
     save(glint(), ART / "Beys" / "Glint.png")
     save(gloss(), ART / "Beys" / "Gloss.png")
     save(shadow(), ART / "Beys" / "Shadow.png")

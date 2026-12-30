@@ -9,16 +9,14 @@ from the rest.
 - With a full gauge, hold the bey for 2 seconds and release. The power lasts until the bey stops or is grabbed again.
 - Releasing sooner launches normally and keeps the gauge. A hit cancels the hold and keeps it too.
 - It all shows on the bey, to both players. A faint aura appears when the gauge is nearly full and breathes once it
-  is. Wind gathers on a held bey. As the power is unleashed the beast flares up over the bey, and flames and wind
-  stay until the power ends. `BeyPowerView` draws this, tuned in `BeyFeelSettings`.
+  is. Wind gathers on a held bey. `BeyPowerView` draws this, tuned in `BeyFeelSettings`.
 
-Two looks for an unleashed power can be compared in play: press V, or the button at the top left (`PowerLookSwitch`).
+As the power is unleashed the beast is inked over the bey (`BeastSeal`) and breaks into cut-paper pieces. A powered
+bey leaves its beast's trail (`BeastTrail`): scale serpent, claw rake, flame tail or shell stones.
 
-- **New:** the beast's coiled seal is inked over the bey and breaks into cut-paper pieces (`BeastSeal`), and a powered
-  bey leaves its beast's trail (`BeastTrail`): scale serpent, claw rake, flame tail or shell stones.
-- **Old:** the beast spirit with a shock ring, then wind and spikes around the bey.
-
-Once one is chosen, remove the switch and the other look. `Tools/Art/seals.py` draws the seals.
+Two sets of beast drawings are being compared: the coiled rings (`Tools/Art/seals.py`) and the earlier drawings
+(`Tools/Art/generate_art.py`). Press V, or the button at the top left, to switch (`PowerLookSwitch`). Once one is
+chosen, remove the switch and the other set.
 
 | Beast | Power | Starting value |
 |---|---|---|

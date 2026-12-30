@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The beast's seal over the bey as its power is unleashed: inked stroke by stroke, held for a
+// The beast's art over the bey as its power is unleashed: inked stroke by stroke, held for a
 // moment, then broken into cut-paper pieces. Sizes are in bey widths.
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class BeastSeal : MonoBehaviour
@@ -20,17 +20,15 @@ public class BeastSeal : MonoBehaviour
     private Mesh mesh;
     private MeshRenderer view;
     private MaterialPropertyBlock block;
-    private Texture2D drawing;
 
-    public void Dress(Texture2D seal)
+    public void Hide()
     {
         Build();
-        drawing = seal;
         view.enabled = false;
     }
 
     // Age is the time since the power was unleashed, and strength fades the seal if it is lost
-    public void Draw(float age, Color color, float strength)
+    public void Draw(Texture2D drawing, float age, Color color, float strength)
     {
         Build();
         float breaking = (age - settings.sealDrawTime - settings.sealHoldTime) / settings.sealShatterTime;

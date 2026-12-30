@@ -109,11 +109,8 @@ public class BeyFeelSettings : ScriptableObject
     public Vector2 powerWindSpin = new Vector2(0.8f, 2.6f);
     [Min(1f)] public float powerWindSize = 2.1f;
 
-    [Min(1f)] public float powerOnGlowSize = 2.4f;
-    [Range(0f, 1f)] public float powerOnGlowAlpha = 0.75f;
-    [Min(1f)] public float powerCoronaSize = 2.6f;
-    [Tooltip("Turns per second of the spikes of light")]
-    public float powerCoronaSpin = -0.35f;
+    [Min(1f)] public float powerOnGlowSize = 1.5f;
+    [Range(0f, 1f)] public float powerOnGlowAlpha = 0.5f;
     [Tooltip("Pulses per second of an empowered bey")]
     [Min(0f)] public float powerPulseRate = 3.5f;
     [Tooltip("Weakest and strongest light on the blade")]
@@ -122,16 +119,8 @@ public class BeyFeelSettings : ScriptableObject
     [Min(0f)] public float powerGlintRate = 2.5f;
     [Min(0f)] public float powerGlintSize = 1f;
 
-    [Tooltip("The shock ring thrown out")]
+    [Tooltip("Seconds the light swells as the beast is finished")]
     [Min(0.01f)] public float powerBurstTime = 0.45f;
-    [Min(1f)] public float powerBurstSize = 5.5f;
-
-    [Tooltip("Seconds the beast is on screen")]
-    [Min(0.1f)] public float powerSpiritTime = 1f;
-    [Min(1f)] public float powerSpiritSize = 3.6f;
-    [Range(0f, 1f)] public float powerSpiritAlpha = 0.92f;
-    [Tooltip("How far the beast drifts up as it fades")]
-    [Min(0f)] public float powerSpiritRise = 0.5f;
 
     [Tooltip("Seconds the unleashed look takes to fade once the power ends, and the size it shrinks to")]
     [Min(0.01f)] public float powerFadeOutTime = 0.5f;
@@ -148,9 +137,6 @@ public class BeyFeelSettings : ScriptableObject
     [Min(1f)] public float sealSize = 3.6f;
     [Range(0f, 1f)] public float sealAlpha = 0.9f;
 
-    [Tooltip("The light around a bey that leaves a beast trail")]
-    [Min(1f)] public float sealGlowSize = 1.5f;
-    [Range(0f, 1f)] public float sealGlowAlpha = 0.5f;
     [Range(0f, 1f)] public float beastTrailAlpha = 1f;
     [Tooltip("Seconds of path the flame tail covers, how far apart its tongues are and how much they weave")]
     [Min(0.05f)] public float flameTailTime = 0.5f;
