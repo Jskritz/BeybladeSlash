@@ -187,7 +187,7 @@ public class BeyView : MonoBehaviour
         float blurred = Mathf.InverseLerp(settings.blurStartSpin, settings.fastSpin, spin);
         spinner.localRotation = Quaternion.Euler(0f, 0f, spinAngle);
         blur.color = new Color(1f, 1f, 1f, blurred);
-        body.color = new Color(1f, 1f, 1f, 1f - 0.45f * blurred);
+        body.color = new Color(1f, 1f, 1f, Mathf.Lerp(1f, settings.sharpBodyInBlur, blurred));
 
         streaks.transform.localRotation = Quaternion.Euler(0f, 0f, streakAngle);
         streaks.color = WithAlpha(Color.Lerp(design.energyColor, Color.white, 0.6f), blurred * settings.streakAlpha);

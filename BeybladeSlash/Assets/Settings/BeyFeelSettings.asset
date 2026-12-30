@@ -19,6 +19,7 @@ MonoBehaviour:
   spinUpRate: 14
   spinDownRate: 2.5
   blurStartSpin: 1.4
+  sharpBodyInBlur: 0.55
   streakAlpha: 0.85
   trailSpeed: 6
   trailTime: 0.16

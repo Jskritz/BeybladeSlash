@@ -26,6 +26,10 @@ public class BeyFeelSettings : ScriptableObject
     [Tooltip("The blur starts to show above this many turns per second and is full at fastSpin")]
     [Min(0f)] public float blurStartSpin = 1.4f;
 
+    [Tooltip("How much of the sharp bey still shows through the blur at full spin. Its details jump\n" +
+             "a long way between frames at that speed, which looks steppy; 0 leaves only the blur.")]
+    [Range(0f, 1f)] public float sharpBodyInBlur = 0.55f;
+
     [Range(0f, 1f)] public float streakAlpha = 0.85f;
 
     [Tooltip("Movement speed from which a trail is drawn")]
