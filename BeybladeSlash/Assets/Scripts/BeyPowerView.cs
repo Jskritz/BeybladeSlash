@@ -5,6 +5,7 @@ using UnityEngine;
 //   gauge fills         a bright shine, settling into a small aura that breathes
 //   held                wind gathers around the bey
 //   power unleashed     the beast flares up, and the blade shines with spikes of light until the power ends
+//   power ended         all of that shrinks and fades away
 public class BeyPowerView : MonoBehaviour
 {
     [SerializeField] private BeyFeelSettings settings;
@@ -27,6 +28,7 @@ public class BeyPowerView : MonoBehaviour
     private float fullAge = float.MaxValue;  // seconds since the gauge filled
     private float coronaAngle;
     private bool wasFull;
+    private float power; // how much of the unleashed look is left: 1 while on, then fading to 0
 
     public void Dress(BeyDesign design)
     {
@@ -44,6 +46,11 @@ public class BeyPowerView : MonoBehaviour
             flareAge = 0f;
         unreadyTime = isOn ? 0f : unreadyTime + dt;
         flareAge += dt;
+        power = isOn ? 1f : Mathf.MoveTowards(power, 0f, dt / settings.powerFadeOutTime);
+
+        // Eased, so that the fade neither starts nor stops with a jolt
+        float on = Mathf.SmoothStep(0f, 1f, power);
+        float shrink = Mathf.Lerp(settings.powerFadeOutSize, 1f, on);
 
         bool isFull = gauge >= 1f;
         if (isFull && !wasFull)
@@ -52,50 +59,52 @@ public class BeyPowerView : MonoBehaviour
         fullAge += dt;
 
         float breath = 0.5f + 0.5f * Mathf.Sin(Time.time * settings.powerBreathRate * 2f * Mathf.PI);
-        DrawAura(isFull, gauge, charge, isOn, breath, dt);
-        DrawWind(charge, isOn, dt);
-        DrawEmpowered(isOn, dt);
-        DrawShine(isOn);
-        DrawFlare(isOn);
+        DrawAura(isFull, gauge, charge, on, shrink, breath, dt);
+        DrawWind(charge, on, shrink, dt);
+        DrawEmpowered(on, shrink, dt);
+        DrawShine(on);
+        DrawFlare(on, shrink);
     }
 
-    private void DrawAura(bool isFull, float gauge, float charge, bool isOn, float breath, float dt)
+    private void DrawAura(bool isFull, float gauge, float charge, float on, float shrink, float breath, float dt)
     {
         float target = isFull ? 1f : gauge >= settings.powerNearlyFull ? settings.powerNearlyStrength : 0f;
         aura = Mathf.MoveTowards(aura, target, dt / settings.powerAuraFadeTime);
 
         float soft = aura * settings.powerAuraAlpha * Mathf.Lerp(0.75f, 1f, breath);
-        float light = isOn ? settings.powerOnGlowAlpha : Mathf.Max(soft, charge * settings.powerGatherStrength);
+        float light = Mathf.Max(on * settings.powerOnGlowAlpha, soft, charge * settings.powerGatherStrength);
         // The light swells for a moment as the gauge fills and as the power is unleashed
         float swell = Mathf.Max(Fading(fullAge, settings.powerShineTime), Fading(flareAge, settings.powerBurstTime));
-        float size = isOn ? settings.powerOnGlowSize : Mathf.Lerp(settings.powerNearlySize, settings.powerAuraSize, aura);
+        float size = Mathf.Lerp(settings.powerNearlySize, settings.powerAuraSize, aura);
+        if (on > 0f)
+            size = Mathf.Max(size, settings.powerOnGlowSize * shrink);
         Show(glow, color, Mathf.Max(light, swell), size * (1f + 0.7f * swell * swell));
 
         // Faint flames belong to the gauge only, so that the empowered bey looks like something else
-        float faint = !isOn && isFull ? settings.powerAuraFlames * Mathf.Lerp(0.6f, 1f, breath) : 0f;
+        float faint = on <= 0f && isFull ? settings.powerAuraFlames * Mathf.Lerp(0.6f, 1f, breath) : 0f;
         flameAngle = Mathf.Repeat(flameAngle + settings.powerAuraFlameSpin * 360f * dt, 360f);
         Show(flames, color, faint, settings.powerAuraSize);
         flames.transform.localRotation = Quaternion.Euler(0f, 0f, flameAngle);
     }
 
     // Spikes of light behind the bey and the blade itself shining
-    private void DrawEmpowered(bool isOn, float dt)
+    private void DrawEmpowered(float on, float shrink, float dt)
     {
         float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * settings.powerPulseRate * 2f * Mathf.PI);
 
         coronaAngle = Mathf.Repeat(coronaAngle + settings.powerCoronaSpin * 360f * dt, 360f);
-        Show(corona, color, isOn ? Mathf.Lerp(0.7f, 0.95f, pulse) : 0f,
-             settings.powerCoronaSize * Mathf.Lerp(0.92f, 1.06f, pulse));
+        Show(corona, color, on * Mathf.Lerp(0.7f, 0.95f, pulse),
+             settings.powerCoronaSize * shrink * Mathf.Lerp(0.92f, 1.06f, pulse));
         corona.transform.localRotation = Quaternion.Euler(0f, 0f, coronaAngle);
 
         // As wide as the bey, so it keeps the size of what it covers
-        float blade = isOn ? Mathf.Lerp(settings.powerBladeShine.x, settings.powerBladeShine.y, pulse)
-                           : Fading(fullAge, settings.powerShineTime);
-        Show(shine, Color.Lerp(color, Color.white, isOn ? 0.25f : 0.8f), blade, 1f);
+        float blade = on > 0f ? on * Mathf.Lerp(settings.powerBladeShine.x, settings.powerBladeShine.y, pulse)
+                              : Fading(fullAge, settings.powerShineTime);
+        Show(shine, Color.Lerp(color, Color.white, on > 0f ? 0.25f : 0.8f), blade, 1f);
     }
 
     // A sparkle: a big one as the gauge fills, then small ones catching the rim of an empowered bey
-    private void DrawShine(bool isOn)
+    private void DrawShine(float on)
     {
         float t = fullAge / settings.powerShineTime;
         Vector2 spot = Vector2.zero;
@@ -107,13 +116,13 @@ public class BeyPowerView : MonoBehaviour
             size = Mathf.Sin(Mathf.Sqrt(t) * Mathf.PI) * settings.powerShineSize;
             turn = 45f * t;
         }
-        else if (isOn)
+        else if (on > 0f)
         {
             float beat = Time.time * settings.powerGlintRate;
             // Each sparkle lands a good way round from the one before
             float angle = Mathf.Floor(beat) * 2.4f;
             spot = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 0.4f;
-            size = Mathf.Sin(Mathf.Repeat(beat, 1f) * Mathf.PI) * settings.powerGlintSize;
+            size = Mathf.Sin(Mathf.Repeat(beat, 1f) * Mathf.PI) * settings.powerGlintSize * on;
         }
 
         Show(glint, Color.Lerp(color, Color.white, 0.7f), size > 0f ? 1f : 0f, size);
@@ -128,31 +137,30 @@ public class BeyPowerView : MonoBehaviour
         return left * left;
     }
 
-    private void DrawWind(float charge, bool isOn, float dt)
+    private void DrawWind(float charge, float on, float shrink, float dt)
     {
-        float strength = isOn ? 1f : charge * charge * settings.powerGatherStrength;
+        float strength = Mathf.Max(on, charge * charge * settings.powerGatherStrength);
         windAngle = Mathf.Repeat(windAngle + Mathf.Lerp(settings.powerWindSpin.x, settings.powerWindSpin.y, strength) *
                                  360f * dt, 360f);
         // Draws in toward the bey as it gathers
-        float size = isOn ? settings.powerWindSize
+        float size = on > 0f ? settings.powerWindSize * shrink
             : Mathf.Lerp(settings.powerWindSize * 1.6f, settings.powerWindSize, charge);
         Show(wind, Color.Lerp(color, Color.white, 0.35f), strength, size);
         wind.transform.localRotation = Quaternion.Euler(0f, 0f, windAngle);
     }
 
     // A shock ring, and the beast bursting up over the bey before it fades away
-    private void DrawFlare(bool isOn)
+    private void DrawFlare(float on, float shrink)
     {
         float ring = Mathf.Clamp01(flareAge / settings.powerBurstTime);
         Show(burst, Color.Lerp(Color.white, color, ring), ring < 1f ? 1f - ring * ring : 0f,
              Mathf.Lerp(0.8f, settings.powerBurstSize, 1f - (1f - ring) * (1f - ring)));
 
         float t = Mathf.Clamp01(flareAge / settings.powerSpiritTime);
-        // Lost at once if the hold is broken before the launch
-        float alpha = t < 1f && isOn ? Mathf.Clamp01((1f - t) / 0.35f) * settings.powerSpiritAlpha : 0f;
+        float alpha = t < 1f ? Mathf.Clamp01((1f - t) / 0.35f) * settings.powerSpiritAlpha * on : 0f;
         float grow = Mathf.Clamp01(t / 0.2f);
         float overshoot = Mathf.Sin(grow * Mathf.PI) * 0.15f;
-        float size = settings.powerSpiritSize * (Mathf.Lerp(0.3f, 1f, grow) + overshoot + 0.18f * t);
+        float size = settings.powerSpiritSize * shrink * (Mathf.Lerp(0.3f, 1f, grow) + overshoot + 0.18f * t);
         // Arrives white hot, then takes the beast's colour
         Show(spirit, Color.Lerp(Color.white, color, Mathf.Clamp01((t - 0.1f) / 0.25f)), alpha, size);
         // It stays upright over the bey while it rises

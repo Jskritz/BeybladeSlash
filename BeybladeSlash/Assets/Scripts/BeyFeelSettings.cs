@@ -133,6 +133,10 @@ public class BeyFeelSettings : ScriptableObject
     [Tooltip("How far the beast drifts up as it fades")]
     [Min(0f)] public float powerSpiritRise = 0.5f;
 
+    [Tooltip("Seconds the unleashed look takes to fade once the power ends, and the size it shrinks to")]
+    [Min(0.01f)] public float powerFadeOutTime = 0.5f;
+    [Range(0f, 1f)] public float powerFadeOutSize = 0.45f;
+
     [Tooltip("The power has to be off this long before the beast can appear again")]
     [Min(0f)] public float powerFlareGap = 0.25f;
 
