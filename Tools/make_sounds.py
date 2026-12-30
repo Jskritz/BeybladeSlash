@@ -1,10 +1,18 @@
-"""Builds the game's sound effects. Run from the repository root: python Tools/make_sounds.py"""
+"""Builds the game's sound effects. Run from the repository root: python Tools/make_sounds.py
+
+The clash is mixed from free recordings, so building it needs ffmpeg and a connection.
+"""
+import subprocess
+import tempfile
+import urllib.request
 import wave
+import zipfile
 from pathlib import Path
 
 import numpy as np
 
 RATE = 44100
+PACKS = "https://opengameart.org/sites/default/files/"
 OUTPUT = Path(__file__).resolve().parent.parent / "BeybladeSlash" / "Assets" / "Audio"
 
 
@@ -50,48 +58,64 @@ def chop(angle, depth):
     return 1 - depth + depth * (0.5 + 0.5 * np.cos(angle)) ** 3
 
 
-def blow(rng, pitch, length=0.4):
-    """One metal edge catching the other: a snap followed by a short ring."""
-    t = times(length)
-    ring = sum(level * np.sin(2 * np.pi * pitch * ratio * t) * np.exp(-t / (0.09 / ratio))
-               for ratio, level in [(1.0, 1.0), (1.53, 0.7), (2.21, 0.6), (3.37, 0.4)])
-    snap = noise(rng, len(t), 1500, 9000) * np.exp(-t / 0.009)
-    return fade_edges(0.5 * ring + 1.2 * snap)
+def download(work, pack, member):
+    """One recording out of a free (CC0) pack on opengameart.org."""
+    archive = work / pack
+    if not archive.exists():
+        request = urllib.request.Request(PACKS + pack, headers={"User-Agent": "sound-builder"})
+        with urllib.request.urlopen(request) as response:
+            archive.write_bytes(response.read())
+    with zipfile.ZipFile(archive) as files:
+        return files.extract(member, work)
 
 
-def add_trail(rng, samples, seconds, level):
-    """The sound echoing away after it stops."""
+def recording(path, speed):
+    """A recording as samples from its first audible moment, played faster by the given factor."""
+    command = ["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"]
+    samples = np.frombuffer(subprocess.run(command, capture_output=True, check=True).stdout, np.float32)
+    samples = samples.astype(float) / np.abs(samples).max()
+    samples = samples[np.argmax(np.abs(samples) > 0.05):]
+    return np.interp(np.arange(0, len(samples) - 1, speed), np.arange(len(samples)), samples)
+
+
+def band(samples, low, high):
+    spectrum = np.fft.rfft(samples)
+    frequency = np.fft.rfftfreq(len(samples), 1 / RATE)
+    spectrum *= 1 / (1 + (low / np.maximum(frequency, 1)) ** 4) / (1 + (frequency / high) ** 6)
+    return np.fft.irfft(spectrum, len(samples))
+
+
+def steady(rng, samples, count):
+    """Overlapping grains from the loudest parts of a recording, so that it scratches without pauses."""
+    size = int(0.12 * RATE)
+    power = np.convolve(samples ** 2, np.ones(size) / size, "valid")
+    starts = np.where(power > 0.35 * power.max())[0]
+    out = np.zeros(count + size)
+    for first in range(0, count, size // 3):
+        start = rng.choice(starts)
+        out[first:first + size] += samples[start:start + size] * np.hanning(size) / np.sqrt(power[start])
+    return out[:count] / np.abs(out[:count]).max()
+
+
+def clash(seconds=0.75):
+    """A hit, then both beys scraping against each other, getting duller as it dies away."""
     t = times(seconds)
-    echo = noise(rng, len(t), 700, 6000) * np.exp(-t / (seconds / 5))
-    count = len(samples) + len(t)
-    wet = np.fft.irfft(np.fft.rfft(samples, count) * np.fft.rfft(echo, count), count)
-    dry = np.pad(samples, (0, len(t)))
-    return dry + level * wet * np.abs(dry).max() / np.abs(wet).max()
-
-
-def clash(rng, struggle=0.6):
-    """Two beys locked together for a moment: steady grinding, with blows traded at uneven times."""
-    t = times(struggle + 0.15)
-    # The grind holds its strength, so that the blows sit on one struggle instead of bouncing apart
-    hold = np.minimum(1, (t[-1] - t) / 0.25)
-    grind = 0.8 * noise(rng, len(t), 1800, 7000) + 0.35 * screech(rng, len(t), 1700, roughness=0.06)
-    grind *= hold * (0.85 + 0.15 * noise(rng, len(t), 5, 20))
-    mix = 0.55 * grind
-
-    # A heavy opening hit, then quicker ones of different weight
-    start = 0.0
-    strength = 1.0
-    while start < struggle:
-        hit = blow(rng, rng.uniform(900, 2300))
-        first = int(RATE * start)
-        hit = hit[:len(mix) - first]
-        mix[first:first + len(hit)] += strength * hit
-        start += rng.uniform(0.04, 0.13)
-        strength = rng.uniform(0.35, 0.9)
-    mix[:len(t)] += 1.2 * np.sin(phase(70 + 90 * np.exp(-t / 0.04))) * np.exp(-t / 0.07)
-
-    mix = np.tanh(2.0 * mix / np.abs(mix).max() * 1.5)
-    return fade_edges(add_trail(rng, mix, 0.6, 0.35), release=0.15)
+    with tempfile.TemporaryDirectory() as folder:
+        work = Path(folder)
+        scrapes = []
+        for number, speed in [(2, 2.3), (5, 1.7), (7, 2.8)]:
+            path = download(work, "scrapes.zip", f"scrape-{number}.wav")
+            scrapes.append(steady(np.random.default_rng(4), recording(path, speed), len(t)))
+        path = download(work, "sword_clash_-_starninjas_0.zip", "sword_clash.6.ogg")
+        hit = recording(path, 1.0)[:int(0.18 * RATE)]
+    hit *= np.linspace(1, 0, len(hit)) ** 2
+    grind = sum(scrapes)
+    grind *= np.minimum(1, (seconds - t) / (0.45 * seconds)) / np.abs(grind).max()
+    grind[:len(hit)] += 1.2 * hit
+    # The top end closes over the clip, so that it doesn't finish on a high note
+    close = np.clip(t / (0.7 * seconds), 0, 1)
+    mix = band(grind, 150, 6500) * (1 - close) + band(grind, 150, 2500) * close
+    return fade_edges(np.tanh(2.2 * mix / np.abs(mix).max()), release=0.05)
 
 
 def wall(rng):
@@ -143,7 +167,7 @@ def save(name, samples, peak=0.9):
 if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
     # The same sounds on every run. Each seed is fixed to the take that was picked by ear.
-    save("clash", clash(np.random.default_rng(11)))
+    save("clash", clash())
     rng = np.random.default_rng(7)
     rng.standard_normal(6 * len(times(0.5)))  # this take of the three below starts here
     save("wall", wall(rng))
