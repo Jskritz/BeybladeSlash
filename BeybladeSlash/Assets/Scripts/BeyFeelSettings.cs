@@ -80,6 +80,25 @@ public class BeyFeelSettings : ScriptableObject
     [Header("Launch")]
     [Range(0f, 0.6f)] public float launchStretch = 0.3f;
 
+    [Header("Power, sizes in bey widths")]
+    [Tooltip("Strength of the light just before the gauge is full, and once it is")]
+    [Range(0f, 1f)] public float powerFillingGlow = 0.25f;
+    [Range(0f, 1f)] public float powerFullGlow = 0.55f;
+
+    [Tooltip("How strongly the light and wind show just before a held power is ready")]
+    [Range(0f, 1f)] public float powerGatherStrength = 0.6f;
+
+    [Tooltip("Turns per second of the wind, at its faintest and strongest")]
+    public Vector2 powerWindSpin = new Vector2(0.8f, 2.6f);
+
+    [Min(1f)] public float powerWindSize = 1.75f;
+    [Min(1f)] public float powerGlowSize = 1.9f;
+    [Min(0f)] public float powerPulseRate = 3f;
+
+    [Tooltip("The ring thrown out as the power becomes ready")]
+    [Min(0.01f)] public float powerBurstTime = 0.35f;
+    [Min(1f)] public float powerBurstSize = 3.2f;
+
     [Header("Balance")]
     [Tooltip("Stiffness and damping of the spring that returns a bey upright")]
     [Min(1f)] public float balanceStiffness = 260f;

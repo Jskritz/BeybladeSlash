@@ -16,14 +16,19 @@ SS = 4            # supersampling for clean edges
 BEY = 512         # bey texture size; the blade tips touch its edges
 INK = (14, 12, 28, 255)
 
-# Looks only: both beys have the same size and rules
+# Looks only: all beys have the same size. The four are told apart by shape and emblem as well as
+# colour, and their colours differ in lightness and blueness so that red-green colour blindness
+# doesn't confuse them.
 STYLES = {
-    "Crimson": dict(blades=3, main=(224, 38, 52), shade=(140, 14, 46), lite=(255, 118, 84),
-                    accent=(255, 196, 40), core=(255, 232, 120), sweep=0.55, notch=True),
-    "Azure": dict(blades=4, main=(26, 116, 232), shade=(14, 58, 150), lite=(92, 196, 255),
-                  accent=(226, 244, 255), core=(130, 255, 240), sweep=0.38, notch=False),
+    "Dragon": dict(blades=4, main=(0, 176, 148), shade=(0, 92, 98), lite=(112, 240, 204),
+                   accent=(214, 255, 236), core=(160, 255, 220), sweep=0.66, notch=False),
+    "Tiger": dict(blades=3, main=(236, 236, 244), shade=(138, 140, 164), lite=(255, 255, 255),
+                  accent=(255, 190, 36), core=(255, 222, 96), sweep=0.50, notch=True),
+    "Crane": dict(blades=6, main=(226, 44, 40), shade=(138, 14, 40), lite=(255, 126, 86),
+                  accent=(255, 244, 232), core=(255, 250, 240), sweep=0.74, notch=False),
+    "Ox": dict(blades=2, main=(96, 62, 186), shade=(46, 28, 108), lite=(160, 126, 255),
+               accent=(236, 150, 60), core=(255, 186, 96), sweep=0.30, notch=True),
 }
-
 
 def canvas(w, h=None):
     return Image.new("RGBA", (w * SS, (h or w) * SS), (0, 0, 0, 0))
@@ -86,7 +91,36 @@ def poly(draw, points, fill, width=6):
         draw.line(points + points[:2], fill=INK, width=width * SS, joint="curve")
 
 
-def bey_body(style):
+def emblem(d, name, style):
+    """The beast's mark in the middle of its bey."""
+    def shape(points, fill, width=3):
+        poly(d, [polar(math.hypot(x, y) / 100, math.atan2(y, x)) for x, y in points], fill, width)
+
+    colour = style["core"]
+    if name == "Dragon":   # a coiling serpent with a horned head
+        spine = [(0.035 + 0.155 * t / 30, math.pi * 2.6 * t / 30) for t in range(31)]
+        for width, fill in ((13, INK), (8, colour)):
+            points = [polar(r, a) for r, a in spine]
+            d.line(points, fill=fill, width=width * SS, joint="curve")
+        r, a = spine[-1]
+        x, y = r * 100 * math.cos(a), r * 100 * math.sin(a)
+        shape([(x + 6, y + 2), (x, y + 9), (x - 3, y + 2), (x - 11, y + 5), (x - 5, y - 6), (x + 3, y - 6)], colour)
+    elif name == "Tiger":  # three claw slashes
+        for x in (-10, 0, 10):
+            shape([(x + 7, 18), (x + 3, 1), (x - 8, -17), (x - 2, 0)], colour)
+    elif name == "Crane":  # spread wings and a raised head
+        for side in (1, -1):
+            shape([(side * 2, -4), (side * 9, 8), (side * 20, 12), (side * 15, 4), (side * 18, 2),
+                   (side * 11, -3), (side * 13, -6), (side * 4, -10)], colour)
+        shape([(-3, -14), (-2, 8), (-1, 17), (7, 14), (2, 11), (3, -14), (0, -19)], colour)
+    elif name == "Ox":     # a head under two curved horns
+        for side in (1, -1):
+            shape([(side * 4, 4), (side * 14, 6), (side * 17, 19), (side * 21, 7), (side * 16, -2),
+                   (side * 6, -4)], colour)
+        shape([(-8, 5), (8, 5), (6, -8), (3, -17), (-3, -17), (-6, -8)], colour)
+
+
+def bey_body(name, style):
     n, step = style["blades"], 2 * math.pi / style["blades"]
     img = canvas(BEY)
     d = ImageDraw.Draw(img)
@@ -115,14 +149,8 @@ def bey_body(style):
         poly(d, [polar(0.42, a + step * 0.1), polar(0.24, a + step * 0.42),
                  polar(0.42, a + step * 0.5), polar(0.36, a + step * 0.3)], style["accent"], 4)
 
-    # Original emblem: a pinwheel of fangs around a gem
-    disc(d, 0.24, (30, 26, 56), INK, 7)
-    for b in range(n):
-        a = b * step
-        poly(d, [polar(0.05, a - 0.5), polar(0.21, a + 0.15), polar(0.16, a + 0.75),
-                 polar(0.09, a + 0.3)], style["core"], 3)
-    disc(d, 0.075, style["accent"], INK, 5)
-    disc(d, 0.03, (255, 255, 255))
+    disc(d, 0.25, (30, 26, 56), INK, 7)
+    emblem(d, name, style)
     return shrink(img)
 
 
@@ -180,6 +208,33 @@ def streaks():
             out = np.maximum(out, np.where(t < 1, line * (1 - t * 0.6), 0))
         return out
     return radial(BEY, alpha)
+
+
+def wind():
+    """A twirl of wind: tapered spiral gusts that trail against the spin, tinted and turned in game."""
+    def alpha(r, a):
+        out = np.zeros_like(r)
+        for arm in range(3):
+            for radius, offset, reach, width in ((0.56, 0.0, 2.6, 0.050), (0.74, 0.9, 1.8, 0.028)):
+                start = arm * 2 * math.pi / 3 + offset
+                t = ((start - a) % (2 * math.pi)) / reach   # 0 at the head, 1 at the tail
+                curve = radius + 0.38 * np.clip(t, 0, 1) ** 1.3
+                thick = width * np.sin(math.pi * np.clip(t, 0, 1) ** 0.6)
+                line = np.clip((thick - np.abs(r - curve)) / 0.012, 0, 1)
+                out = np.maximum(out, np.where(t < 1, line * (1 - t * 0.45), 0))
+        return out * np.clip((1 - r) / 0.04, 0, 1)
+    return radial(BEY, alpha)
+
+
+def glow():
+    """A soft light under a bey, strongest just past its rim."""
+    return radial(256, lambda r, a: np.exp(-((r - 0.52) / 0.2) ** 2) * np.clip((1 - r) / 0.1, 0, 1))
+
+
+def burst():
+    """A thin shock ring with a soft inside edge, thrown out as a power becomes ready."""
+    return radial(BEY, lambda r, a: np.where(r < 0.94, np.clip((r - 0.62) / 0.32, 0, 1) ** 2,
+                                             np.clip((0.99 - r) / 0.02, 0, 1)))
 
 
 def gloss():
@@ -460,12 +515,15 @@ def tumbleweed():
 
 def main():
     for name, style in STYLES.items():
-        body = bey_body(style)
+        body = bey_body(name, style)
         save(body, ART / "Beys" / f"{name}Body.png")
         save(spin_blur(body, 360 / style["blades"] * 0.6), ART / "Beys" / f"{name}Blur.png")
         save(silhouette(body), ART / "Beys" / f"{name}Flash.png")
     save(aura(), ART / "Beys" / "Aura.png")
     save(streaks(), ART / "Beys" / "Streaks.png")
+    save(wind(), ART / "Beys" / "Wind.png")
+    save(glow(), ART / "Beys" / "Glow.png")
+    save(burst(), ART / "Beys" / "Burst.png")
     save(gloss(), ART / "Beys" / "Gloss.png")
     save(shadow(), ART / "Beys" / "Shadow.png")
     save(ember(), ART / "Beys" / "Ember.png")

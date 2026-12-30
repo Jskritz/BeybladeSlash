@@ -22,6 +22,9 @@ public struct BeySnapshot : INetworkSerializable
     public float angle;
     public bool canGrab;
     public bool frozen; // held still by the impact pause
+    public float powerGauge;
+    public float powerCharge;
+    public bool powered;
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
     {
@@ -29,5 +32,8 @@ public struct BeySnapshot : INetworkSerializable
         serializer.SerializeValue(ref angle);
         serializer.SerializeValue(ref canGrab);
         serializer.SerializeValue(ref frozen);
+        serializer.SerializeValue(ref powerGauge);
+        serializer.SerializeValue(ref powerCharge);
+        serializer.SerializeValue(ref powered);
     }
 }

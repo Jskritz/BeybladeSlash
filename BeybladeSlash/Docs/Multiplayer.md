@@ -5,8 +5,8 @@ Two players, one of them hosting. Netcode for GameObjects, connected through Uni
 ## Playing
 
 - The game opens on the start menu. Nothing runs behind it: no clock, no grabbing.
-- **Host** shows a join code and waits. The other player types it and presses **Join**, and the match starts for both.
-- **Play alone** skips the menu and gives you both beys, for playtesting.
+- **Host** shows a join code and waits. The other player types it and presses **Join**, and the pick of beasts opens for both.
+- **Play alone** skips hosting and gives you both beys, for playtesting.
 - There is no way back to the menu except by closing the game. If the other player leaves or the connection drops,
   you return to it with a message. A game that crashed rather than closed takes about 30 s to be noticed.
 - To test with two copies on one computer, give one of them a profile: `BeybladeSlash.exe -profile second`.
@@ -15,7 +15,7 @@ Two players, one of them hosting. Netcode for GameObjects, connected through Uni
 
 | | Host | Joining player |
 |---|---|---|
-| Physics, damage, clock, result | runs them | shows what the host sends |
+| Physics, damage, clock, beast picks, gauges, result | runs them | shows what the host sends |
 | Own bey | `DraggableLauncher` calls `BeyLauncher` | `DraggableLauncher` sends grab and release to the host |
 | Drawing | local simulation | about 0.1 s behind the newest snapshot, to stay smooth |
 
@@ -29,5 +29,6 @@ Two players, one of them hosting. Netcode for GameObjects, connected through Uni
 - Nothing about the aim's direction or strength is sent until release.
 
 Code is in `Assets/Scripts/Online`. The scene has one extra object, `NetworkMatch`. The start menu is
-`Assets/Resources/StartMenu.prefab`, added at start-up. A loaded match waits until `GameManager.Begin` says
-which beys are played on this device.
+`Assets/Resources/StartMenu.prefab`, added at start-up. A loaded match waits until it is told
+which beys are played on this device, which
+`GameManager` does once both beasts are picked.

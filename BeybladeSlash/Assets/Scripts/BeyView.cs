@@ -22,6 +22,7 @@ public class BeyView : MonoBehaviour
     [SerializeField] private SpriteRenderer streaks;
     [SerializeField] private TrailRenderer trail;
     [SerializeField] private SpriteRenderer[] sparks;
+    [SerializeField] private BeyPowerView powerView;
 
     private const float SparkLife = 0.18f;
     private const float MaxStep = 1f / 60f; // keeps the balance spring stable on slow frames
@@ -46,9 +47,7 @@ public class BeyView : MonoBehaviour
 
     private void Awake()
     {
-        body.sprite = design.body;
-        blur.sprite = design.blur;
-        flash.sprite = design.flash;
+        SetDesign(design);
 
         sparkVelocity = new Vector2[sparks.Length];
         sparkLeft = new float[sparks.Length];
@@ -57,12 +56,20 @@ public class BeyView : MonoBehaviour
 
         trail.widthMultiplier = transform.lossyScale.x * 0.7f;
         trail.time = settings.trailTime;
-        trail.startColor = WithAlpha(design.energyColor, 0.6f);
-        trail.endColor = WithAlpha(design.energyColor, 0f);
         trail.emitting = false;
     }
 
     public BeyDesign Design => design;
+
+    public void SetDesign(BeyDesign next)
+    {
+        design = next;
+        body.sprite = design.body;
+        blur.sprite = design.blur;
+        flash.sprite = design.flash;
+        trail.startColor = WithAlpha(design.energyColor, 0.6f);
+        trail.endColor = WithAlpha(design.energyColor, 0f);
+    }
 
     public void Apply(in BeyMotion latest) => motion = latest;
 
@@ -111,6 +118,7 @@ public class BeyView : MonoBehaviour
         UpdateSquash(spinDt);
         UpdateEffects(dt, speed, charge);
         UpdateSparks(dt, charge);
+        powerView.Draw(motion.powerGauge, motion.powerCharge, motion.isPowered, design.energyColor, dt);
     }
 
     private void UpdateSpin(float dt, float speed, float charge)
